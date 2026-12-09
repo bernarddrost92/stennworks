@@ -17,7 +17,7 @@ export default function Logo({ light = false }: { light?: boolean }) {
         StennWorks
         {world !== "standaard" && (
           <span className="ml-2 align-middle text-[0.62rem] font-semibold tracking-[0.12em] uppercase text-brand">
-            {world === "meisje" ? "Glitter" : "Werkplaats"}
+            {world === "glitter" ? "Glitter Lab" : "Power Lab"}
           </span>
         )}
       </span>

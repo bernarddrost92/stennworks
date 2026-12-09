@@ -8,7 +8,7 @@ import { worlds } from "@/lib/site";
 type W = keyof typeof worlds;
 
 export function generateStaticParams() {
-  return (["meisje", "jongen"] as const).flatMap((wereld) =>
+  return (["glitter", "power"] as const).flatMap((wereld) =>
     productsIn(wereld).map((p) => ({ wereld, product: p.slug }))
   );
 }

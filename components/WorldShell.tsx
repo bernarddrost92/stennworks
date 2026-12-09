@@ -12,14 +12,14 @@ export function useWorld() {
 }
 
 export function worldFromPath(pathname: string): World {
-  if (pathname.startsWith("/kids/meisje")) return "meisje";
-  if (pathname.startsWith("/kids/jongen")) return "jongen";
+  if (pathname.startsWith("/kids/glitter")) return "glitter";
+  if (pathname.startsWith("/kids/power")) return "power";
   return "standaard";
 }
 
 const layerColors: Record<World, string[]> = {
-  meisje: ["#d6467f", "#e877a3", "#f4dde6", "#fbf1f4", "#d6467f", "#e877a3", "#f4dde6", "#fbf1f4"],
-  jongen: ["#ff7a1a", "#151b24", "#0d1117", "#ff7a1a", "#151b24", "#0d1117", "#ff7a1a", "#151b24"],
+  glitter: ["#d6467f", "#e877a3", "#f4dde6", "#fbf1f4", "#d6467f", "#e877a3", "#f4dde6", "#fbf1f4"],
+  power: ["#ff7a1a", "#151b24", "#0d1117", "#ff7a1a", "#151b24", "#0d1117", "#ff7a1a", "#151b24"],
   standaard: ["#141414", "#d9542b", "#ebe6dd", "#f5f2ec", "#141414", "#d9542b", "#ebe6dd", "#f5f2ec"],
 };
 

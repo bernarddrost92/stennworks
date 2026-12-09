@@ -13,23 +13,25 @@ export const site = {
   },
 };
 
-export type World = "standaard" | "meisje" | "jongen";
+export type World = "standaard" | "glitter" | "power";
 
 export const worlds = {
-  meisje: {
-    title: "Glitterwereld",
-    welcome: "Welkom in de Glitterwereld",
-    intro: "Roze, glitter en alles wat schittert. Hier vind je de liefste prints van Stenn.",
-    other: "jongen" as const,
-    otherLabel: "Naar de Stoere Werkplaats",
+  glitter: {
+    title: "Glitter Lab",
+    welcome: "Welkom in het Glitter Lab",
+    tagline: "Glitter, pastel & klikkers",
+    intro: "Alles wat glinstert en fonkelt: roze glitter, lila, parelmoer en mint. Klikkers, flexi's en cadeautjes met je naam.",
+    other: "power" as const,
+    otherLabel: "Naar het Power Lab",
     colors: ["Roze glitter", "Lila", "Parelmoer wit", "Mint"],
   },
-  jongen: {
-    title: "Stoere Werkplaats",
-    welcome: "Welkom in de Stoere Werkplaats",
-    intro: "Draken, kubussen en stoere dingen die bewegen. Hier print Stenn alles wat tof is.",
-    other: "meisje" as const,
-    otherLabel: "Naar de Glitterwereld",
+  power: {
+    title: "Power Lab",
+    welcome: "Welkom in het Power Lab",
+    tagline: "Fel, stoer & in beweging",
+    intro: "Felle kleuren en dingen die bewegen: draken, spinners, tandwielen en raketten. Hier print Stenn alles wat tof is.",
+    other: "glitter" as const,
+    otherLabel: "Naar het Glitter Lab",
     colors: ["Zwart-oranje", "Blauw", "Groen", "Rood"],
   },
 };

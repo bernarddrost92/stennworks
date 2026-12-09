@@ -34,7 +34,7 @@
 }
 
 /* Glitterwereld: zacht roze, volwassen afgewerkt */
-[data-world="meisje"] {
+[data-world="glitter"] {
   --bg: #fbf1f4;
   --surface: #ffffff;
   --ink: #2b1620;
@@ -50,7 +50,7 @@
 }
 
 /* Stoere Werkplaats: donker, fel oranje, hoekig */
-[data-world="jongen"] {
+[data-world="power"] {
   --bg: #0d1117;
   --surface: #151b24;
   --ink: #f2f4f7;
@@ -82,7 +82,7 @@ body {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 
-[data-world="jongen"].world-root {
+[data-world="power"].world-root {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
@@ -181,10 +181,10 @@ body {
 .studio-bg {
   background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--surface) 85%, var(--soft)), var(--soft));
 }
-[data-world="jongen"] .studio-bg {
+[data-world="power"] .studio-bg {
   background: radial-gradient(120% 90% at 50% 25%, #2a3442, #151b24 70%);
 }
-[data-world="meisje"] .studio-bg {
+[data-world="glitter"] .studio-bg {
   background: radial-gradient(120% 90% at 50% 25%, #ffffff, #f6dde8 80%);
 }
 @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }

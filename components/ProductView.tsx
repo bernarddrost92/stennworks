@@ -67,7 +67,7 @@ export default function ProductView({ product, world, image }: { product: Produc
             <ModelViewer kind={product.model} look={look} text={text} className="aspect-[4/5]" />
           )}
           <span className="absolute left-3 top-3 rounded-pill bg-surface/90 backdrop-blur px-3 py-1 text-[0.68rem] font-medium">
-            {product.personalize?.text ? "3D-voorbeeld · typ je naam en kijk mee" : "3D-voorbeeld van de print"}
+            {product.personalize?.text ? `3D-voorbeeld · typ je ${product.personalize.text.label === "Naam" ? "naam" : "tekst"} en kijk mee` : "3D-voorbeeld van de print"}
           </span>
         </div>
         {image && !image.stock && (

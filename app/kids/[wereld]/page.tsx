@@ -7,7 +7,7 @@ import { worlds } from "@/lib/site";
 type W = keyof typeof worlds;
 
 export function generateStaticParams() {
-  return [{ wereld: "meisje" }, { wereld: "jongen" }];
+  return [{ wereld: "glitter" }, { wereld: "power" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ wereld: string }> }) {

@@ -1,6 +1,8 @@
 // Alle 3D-modellen van StennWorks. Elk model is opgebouwd uit eenvoudige vormen, net zoals een echte print.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import lineData from "./lineart-data.json";
 import {
   type Look, type View, pla, metal, matte, mesh, roundRect, circlePath, heartShape, extrude, loadFont, textGeo,
 } from "./studio";
@@ -9,7 +11,7 @@ export type ModelKind =
   | "lineart" | "keychain" | "nameplate" | "bookmark" | "ornament" | "snowflake" | "phone" | "phonemini"
   | "organizer" | "clip" | "toothbrush" | "dragon" | "dragonmini" | "cube" | "snake" | "clicker" | "clickermini"
   | "spinner" | "gears" | "octopus" | "vase" | "candle" | "pens" | "coasters" | "heartkey" | "dish" | "rocket" | "heartbox"
-  | "linecouple" | "lineheart";
+  | "linecouple" | "lineheart" | "lineelder";
 
 type Ctx = { look: Look; text: string };
 type Builder = (c: Ctx) => Promise<THREE.Object3D> | THREE.Object3D;
@@ -630,90 +632,47 @@ const builders: Record<ModelKind, Builder> = {
   lineart: (c) => lineArt(c, "gezin"),
   linecouple: (c) => lineArt(c, "stel"),
   lineheart: (c) => lineArt(c, "hart"),
+  lineelder: (c) => lineArt(c, "opa"),
 };
 
-// ---------- Lijntekening op houten voet (zoals een familieportret) ----------
-function stroke(pts: [number, number][], mat: THREE.Material, closed = false, w = 0.022) {
-  const curve = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), closed, "centripetal");
-  const m = mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 6), w, 6, closed), mat);
-  m.scale.z = 1.4;
-  return m;
-}
-const arc = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, n = 24): [number, number][] =>
-  Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
-
-function person(g: THREE.Group, ink: THREE.Material, x: number, top: number, s: number, hair: "lang" | "kort" | "staart", lean = 0) {
-  const hr = 0.2 * s;
-  const hy = top - hr;
-  const hx = x + lean;
-  g.add(stroke(arc(hx, hy, hr * 0.86, hr, 0, Math.PI * 2, 28).slice(0, 28), ink, true));
-  if (hair === "lang") {
-    const top: [number, number][] = arc(hx, hy + hr * 0.05, hr * 1.12, hr * 1.18, -0.25, Math.PI + 0.25, 20);
-    g.add(stroke([...top, [hx - hr * 1.12, hy - hr * 1.5]], ink));
-    g.add(stroke([[hx + hr * 1.08, hy - hr * 0.28], [hx + hr * 1.12, hy - hr * 1.5]], ink));
-  } else if (hair === "kort") {
-    g.add(stroke(arc(hx, hy + hr * 0.08, hr * 0.98, hr * 1.06, 0.15, Math.PI - 0.3, 14), ink));
-    g.add(stroke([[hx - hr * 0.55, hy + hr * 0.82], [hx + hr * 0.25, hy + hr * 0.45], [hx + hr * 0.8, hy + hr * 0.4]], ink));
-  } else {
-    g.add(stroke(arc(hx, hy + hr * 0.05, hr * 1.02, hr * 1.08, 0.1, Math.PI - 0.1, 14), ink));
-    g.add(stroke(arc(hx + hr * 1.15, hy + hr * 0.6, hr * 0.32, hr * 0.32, 0, Math.PI * 2, 14).slice(0, 14), ink, true));
+// ---------- Lijntekening op houten voet (familieportret) ----------
+// De tekeningen zijn gemaakt met Open Peeps (CC0) en omgezet naar printbare lijnen, zie scripts/lineart-*.mjs.
+const lineShapes = new Map<string, THREE.Shape[]>();
+function lineArtShapes(variant: keyof typeof lineData) {
+  if (!lineShapes.has(variant)) {
+    const { viewBox, d } = lineData[variant];
+    const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${d}" fill="#000" fill-rule="evenodd"/></svg>`);
+    lineShapes.set(variant, data.paths.flatMap((p) => SVGLoader.createShapes(p)));
   }
-  const R = 0.58 * s;
-  const cy = hy - hr - R * 0.55;
-  g.add(stroke([[hx - hr * 0.3, hy - hr * 0.95], [hx - hr * 0.3, hy - hr * 1.25]], ink));
-  g.add(stroke([[hx + hr * 0.3, hy - hr * 0.95], [hx + hr * 0.3, hy - hr * 1.25]], ink));
-  const sh = arc(x, cy, R, R * 0.55, Math.PI * 0.08, Math.PI * 0.92, 18).reverse();
-  g.add(stroke([[x - R * 1.02, 0.02], ...sh, [x + R * 1.02, 0.02]], ink));
-  // kraagje en mouwnaad
-  g.add(stroke(arc(hx, cy + R * 0.42, hr * 0.7, hr * 0.45, Math.PI * 1.1, Math.PI * 1.9, 10), ink));
-  g.add(stroke([[x - R * 0.62, cy + R * 0.38], [x - R * 0.7, cy - R * 0.45]], ink));
-  g.add(stroke([[x + R * 0.62, cy + R * 0.38], [x + R * 0.7, cy - R * 0.45]], ink));
+  return lineShapes.get(variant)!;
 }
 
-async function lineArt({ look, text }: Ctx, variant: "gezin" | "stel" | "hart") {
+async function lineArt({ text }: Ctx, variant: keyof typeof lineData) {
   const font = await loadFont();
   const g = new THREE.Group();
-  const ink = new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.45 });
-  const wood = new THREE.MeshStandardMaterial({ color: "#d8b48e", roughness: 0.72 });
-  const W = variant === "gezin" ? 2.8 : 2.3;
+  const [, , vw, vh] = lineData[variant].viewBox.split(" ").map(Number);
+  const ink = new THREE.MeshStandardMaterial({ color: "#030303", roughness: 0.62, envMapIntensity: 0.4 });
+  const wood = new THREE.MeshStandardMaterial({ color: "#c99d72", roughness: 0.68 });
+  const artW = variant === "gezin" ? 2.6 : 2.2;
+  const sc = artW / vw;
+  const W = artW + 0.3;
   g.add(mesh(box(W, 0.42, 0.55, 0.035), wood).translateY(0.21));
-  const slot = mesh(new THREE.BoxGeometry(W - 0.25, 0.01, 0.05), matte("#3a2a1c", 0.9));
+  const slot = mesh(new THREE.BoxGeometry(W - 0.3, 0.012, 0.05), matte("#3a2a1c", 0.9));
   slot.position.set(0, 0.421, 0);
   g.add(slot);
-  const t = textGeo(font, text || (variant === "stel" ? "Voor altijd" : "Liefste oma"), 0.13, 0.008);
+  const label = text || (variant === "stel" || variant === "hart" ? "Voor altijd" : variant === "opa" ? "Opa & oma" : "Liefste oma");
+  const t = textGeo(font, label, 0.13, 0.008);
   const tm = mesh(t.geo, matte("#4a3424", 0.85));
-  tm.position.set(W / 2 - 0.18 - Math.min(t.w, 1.4) / 2, 0.2, 0.276);
-  tm.scale.setScalar(Math.min(1, 1.4 / t.w));
+  const tw = Math.min(t.w, 1.4);
+  tm.position.set(W / 2 - 0.2 - tw / 2, 0.2, 0.276);
+  tm.scale.setScalar(tw / t.w);
   g.add(tm);
-  const art = new THREE.Group();
-  if (variant === "gezin") {
-    person(art, ink, -0.62, 1.38, 0.95, "lang", 0.05);
-    person(art, ink, 0.45, 1.62, 1.05, "kort", -0.05);
-    person(art, ink, 0.75, 0.98, 0.62, "staart", 0.03);
-    person(art, ink, -0.05, 0.92, 0.6, "kort");
-  } else if (variant === "stel") {
-    person(art, ink, -0.42, 1.6, 1, "kort", 0.08);
-    person(art, ink, 0.42, 1.48, 0.95, "lang", -0.08);
-    art.add(stroke(heartPts(0.16, 0.0, 1.88), ink, true));
-  } else {
-    art.add(stroke(heartPts(1.05, 0, 1.0), ink, true, 0.03));
-    person(art, ink, -0.3, 1.2, 0.66, "kort", 0.05);
-    person(art, ink, 0.3, 1.12, 0.62, "lang", -0.05);
-  }
-  art.position.set(variant === "gezin" ? -0.15 : -0.05, 0.42, 0);
+  const geo = new THREE.ExtrudeGeometry(lineArtShapes(variant), { depth: 22, bevelEnabled: false, curveSegments: 3 });
+  const art = mesh(geo, ink);
+  art.scale.set(sc, -sc, sc);
+  art.position.set(-artW / 2, 0.4 + vh * sc, -11 * sc);
   g.add(art);
   return g;
-}
-
-function heartPts(size: number, cx: number, cy: number): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let i = 0; i < 48; i++) {
-    const t = (i / 48) * Math.PI * 2;
-    const x = 16 * Math.pow(Math.sin(t), 3);
-    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-    pts.push([cx + (x / 32) * size * 2, cy + (y / 32) * size * 2]);
-  }
-  return pts;
 }
 
 export const views: Partial<Record<ModelKind, View>> = {
@@ -727,6 +686,7 @@ export const views: Partial<Record<ModelKind, View>> = {
   lineart: { elev: 8, azim: 14, zoom: 0.86 },
   linecouple: { elev: 8, azim: 14, zoom: 0.86 },
   lineheart: { elev: 8, azim: 14, zoom: 0.86 },
+  lineelder: { elev: 8, azim: 14, zoom: 0.86 },
   dragon: { elev: 36, azim: 25, zoom: 0.95 },
   dragonmini: { elev: 40, azim: 25, zoom: 0.84 },
   snake: { elev: 40, azim: 20, zoom: 0.82 },
