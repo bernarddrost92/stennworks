@@ -1,25 +1,25 @@
 {
   "name": "stennworks",
   "version": "1.0.0",
-  "description": "",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "postinstall": "node -e \"const f=require('fs');f.mkdirSync('public/fonts',{recursive:true});f.copyFileSync('node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff','public/fonts/fredoka-700.woff')\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@types/three": "^0.187.0",
     "next": "^16.5.1",
+    "opentype.js": "^2.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

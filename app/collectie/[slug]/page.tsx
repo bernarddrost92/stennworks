@@ -29,7 +29,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         </div>
         <p className="text-muted max-w-sm leading-relaxed">{c.intro}</p>
       </div>
-      <div className="mt-12 grid gap-x-5 gap-y-14 grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-x-4 gap-y-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {items.map((p) => (
           <ProductCard key={p.slug} product={p} href={`/product/${p.slug}`} />
         ))}

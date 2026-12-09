@@ -17,7 +17,7 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const overHero = pathname === "/" && !scrolled && !open;
+  const overHero = false && !scrolled && !open;
   const free = site.printer.capacity - site.printer.booked;
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header className={`${pathname === "/" ? "fixed" : "sticky"} top-0 inset-x-0 z-40 transition-colors duration-300 ${overHero ? "bg-transparent" : "bg-bg/90 backdrop-blur border-b border-line"}`}>
+    <header className={`sticky top-0 inset-x-0 z-40 transition-colors duration-300 ${overHero ? "bg-transparent" : "bg-bg/90 backdrop-blur border-b border-line"}`}>
       <div className="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between gap-6">
         <Logo light={overHero} />
         <nav className={`hidden md:flex items-center gap-8 text-[0.9rem] ${overHero ? "text-white" : ""}`}>

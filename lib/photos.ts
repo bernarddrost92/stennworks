@@ -20,9 +20,6 @@ const stock: Record<string, Photo> = {
   "cat-cadeaus": { src: u("photo-1767498051841-835457ea0613", 1200), alt: "Een 3D-geprint object", stock: true },
   "cat-wonen": { src: u("photo-1786396965325-84479e1fea48", 1200), alt: "Close-up van een wit 3D-geprint onderdeel", stock: true },
   "cat-kids": { src: u("photo-1779792495476-d59e4f9a1c12", 1200), alt: "Drie geprinte flexi-figuurtjes", stock: true },
-  // Producten waarvan al een echte foto van een 3D-print bestaat
-  "flexi-draak": { src: u("photo-1610081574260-e61e93e6e1aa", 1200), alt: "Een groene draak, 3D-geprint", stock: true },
-  "mini-flexi-draakje": { src: u("photo-1779792495476-d59e4f9a1c12", 1200), alt: "Geprinte flexi-figuurtjes", stock: true },
 };
 
 const exts = [".jpg", ".jpeg", ".png", ".webp"];

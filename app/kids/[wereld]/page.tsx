@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import WorldLink from "@/components/WorldLink";
-import { productsIn } from "@/lib/catalog";
+import { kidsProducts } from "@/lib/catalog";
 import { worlds } from "@/lib/site";
 
 type W = keyof typeof worlds;
@@ -19,7 +19,7 @@ export default async function WorldPage({ params }: { params: Promise<{ wereld: 
   const { wereld } = await params;
   const w = worlds[wereld as W];
   if (!w) notFound();
-  const items = productsIn(wereld as W);
+  const items = kidsProducts(wereld as W);
 
   return (
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-16">
@@ -38,9 +38,9 @@ export default async function WorldPage({ params }: { params: Promise<{ wereld: 
         </WorldLink>
       </div>
 
-      <div className="mt-12 grid gap-x-5 gap-y-14 grid-cols-2 lg:grid-cols-3">
-        {items.map((p) => (
-          <ProductCard key={p.slug} product={p} href={`/kids/${wereld}/${p.slug}`} />
+      <div className="mt-10 grid gap-x-4 gap-y-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {items.map((p, i) => (
+          <ProductCard key={p.slug} product={p} world={wereld as W} color={w.colors[i % w.colors.length]} href={`/kids/${wereld}/${p.slug}`} />
         ))}
       </div>
     </div>

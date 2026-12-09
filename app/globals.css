@@ -176,3 +176,24 @@ body {
   .rise, .slowzoom, .marquee { animation: none; }
   .print-overlay.in span, .print-overlay.out span { animation-duration: 0.01s; }
 }
+
+/* Studio-achtergrond voor 3D-producten */
+.studio-bg {
+  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--surface) 85%, var(--soft)), var(--soft));
+}
+[data-world="jongen"] .studio-bg {
+  background: radial-gradient(120% 90% at 50% 25%, #2a3442, #151b24 70%);
+}
+[data-world="meisje"] .studio-bg {
+  background: radial-gradient(120% 90% at 50% 25%, #ffffff, #f6dde8 80%);
+}
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.shimmer {
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 60%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.5s ease both; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

@@ -1,19 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Img from "./Img";
+import ModelViewer from "./ModelViewer";
 import PrinterStatus from "./PrinterStatus";
 import type { Product } from "@/lib/catalog";
 import type { Photo } from "@/lib/photos";
-import { defaultColors, formatPrice, worlds, type World } from "@/lib/site";
+import { formatPrice, lookFor, paletteFor, type World } from "@/lib/site";
 
 export default function ProductView({ product, world, image }: { product: Product; world: World; image: Photo | null }) {
-  const colors = world === "standaard" ? defaultColors : worlds[world].colors;
+  const colors = world === "standaard" && product.look && !paletteFor(world).includes(product.look)
+    ? [product.look, ...paletteFor(world)]
+    : paletteFor(world);
   const [choices, setChoices] = useState<Record<string, number>>(() =>
     Object.fromEntries((product.options ?? []).map((o) => [o.name, 0]))
   );
-  const [color, setColor] = useState(colors[0]);
+  const [color, setColor] = useState(world === "standaard" ? product.look ?? colors[0] : colors[0]);
+  const [view, setView] = useState<"3d" | "foto">("3d");
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get("kleur");
+    if (k && colors.includes(k)) setColor(k);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const look = useMemo(() => lookFor(color, world), [color, world]);
   const [text, setText] = useState("");
   const [photoName, setPhotoName] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
@@ -51,13 +61,24 @@ export default function ProductView({ product, world, image }: { product: Produc
     <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16 items-start">
       <div className="lg:sticky lg:top-24">
         <div className="relative rounded-world overflow-hidden">
-          <Img photo={image} label={product.name} className="aspect-[4/5]" eager />
-          {image?.stock && (
-            <span className="absolute left-3 bottom-3 rounded-pill bg-black/45 backdrop-blur px-3 py-1 text-[0.68rem] text-white">
-              Voorbeeldfoto · eigen foto volgt
-            </span>
+          {image && !image.stock && view === "foto" ? (
+            <Img photo={image} label={product.name} className="aspect-[4/5]" eager />
+          ) : (
+            <ModelViewer kind={product.model} look={look} text={text} className="aspect-[4/5]" />
           )}
+          <span className="absolute left-3 top-3 rounded-pill bg-surface/90 backdrop-blur px-3 py-1 text-[0.68rem] font-medium">
+            {product.personalize?.text ? "3D-voorbeeld · typ je naam en kijk mee" : "3D-voorbeeld van de print"}
+          </span>
         </div>
+        {image && !image.stock && (
+          <div className="mt-3 flex gap-2">
+            {(["3d", "foto"] as const).map((v) => (
+              <button key={v} type="button" onClick={() => setView(v)} className={pill(view === v)}>
+                {v === "3d" ? "3D-model" : "Foto"}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="lg:pt-4">
