@@ -131,72 +131,66 @@
     return { soft, w, h, box: { x0, y0, x1, y1 } };
   }
 
-  // ---------- scène ----------
-  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function shade(hex, f) {
-    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    const m = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
-    return `rgb(${m(r)},${m(g)},${m(b)})`;
+  // ---------- scène: echte vensterbank-foto met leeg voetje ----------
+  // Maten in de foto (1086 × 1448): gleuf, voetje en ruimte voor de figuur.
+  const P = { w: 1086, h: 1448, slotY: 1192, x0: 150, x1: 992, top: 70, baseFront: [136, 98, 66],
+    base: [[140, 1156], [1012, 1156], [1049, 1221], [1049, 1280], [97, 1280], [97, 1221]], textY: 1252, textX: 1010 };
+  let plateP = null;
+  function plate() {
+    if (!plateP) plateP = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'img/plaat.webp'; });
+    return plateP;
   }
-  let bgCache = null;
-  function background(W, H) {
-    if (bgCache && bgCache.width === W) return bgCache;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d');
-    let gr = x.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, '#e9e2d3'); gr.addColorStop(0.72, '#efe7da'); gr.addColorStop(0.721, '#f6f1ea'); gr.addColorStop(1, '#ece4d8');
-    x.fillStyle = gr; x.fillRect(0, 0, W, H);
-    // tuin achter het raam (onscherp)
-    x.save(); x.filter = `blur(${Math.round(W / 22)}px)`;
-    [['#b9c08f', .18, .18, .22], ['#d9d0a6', .45, .1, .2], ['#9aa774', .1, .45, .2], ['#e8e0c4', .62, .35, .18], ['#c3b98d', .3, .55, .16]].forEach(([col, cx, cy, r]) => {
-      x.fillStyle = col; x.globalAlpha = .75; x.beginPath(); x.arc(cx * W, cy * H, r * W, 0, 7); x.fill();
-    });
-    x.restore();
-    // raamkozijn rechts
-    x.fillStyle = '#fbf8f2'; x.fillRect(W * .8, 0, W * .045, H * .72); x.fillRect(W * .93, 0, W * .07, H * .72);
-    x.fillStyle = '#ffffff55'; x.fillRect(W * .845, 0, W * .085, H * .72);
-    // vensterbank
-    x.fillStyle = '#ffffff'; x.globalAlpha = .55; x.fillRect(0, H * .72, W, H * .012); x.globalAlpha = 1;
-    bgCache = c;
-    return c;
-  }
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 
-  function compose(out, art, opts) {
-    const W = out.width, H = out.height, x = out.getContext('2d');
+  function compose(out, art, opts, img) {
+    const W = out.width, H = out.height, x = out.getContext('2d'), k = W / P.w;
     x.clearRect(0, 0, W, H);
-    x.drawImage(background(W, H), 0, 0);
-    const baseTop = H * 0.79, baseH = H * 0.075;
-    const { box } = art, bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1;
-    const scale = Math.min((W * 0.74) / bw, (H * 0.6) / bh);
-    const fw = bw * scale, fh = bh * scale, fx = (W - fw) / 2, fy = baseTop - fh + H * 0.012;
-    // figuur als gekleurde laag
-    const lay = document.createElement('canvas'); lay.width = bw; lay.height = bh;
-    const lx = lay.getContext('2d'), id = lx.createImageData(bw, bh);
-    const col = parseInt(opts.color.slice(1), 16), r = col >> 16, g = (col >> 8) & 255, b = col & 255;
-    for (let y = 0; y < bh; y++) for (let xx = 0; xx < bw; xx++) {
-      const a = Math.min(1, art.soft[(y + box.y0) * art.w + xx + box.x0] * 2.1), p = (y * bw + xx) * 4;
+    x.drawImage(img, 0, 0, W, H);
+    // voetje in de gekozen kleur
+    const poly = P.base.map(([a, b]) => [a * k, b * k]);
+    const bx0 = Math.floor(96 * k), by0 = Math.floor(1150 * k), bw = Math.ceil(956 * k), bh = Math.ceil(134 * k);
+    const t = hex(opts.base), f = t.map((v, i) => v / P.baseFront[i]);
+    if (f.some(v => Math.abs(v - 1) > 0.02)) {
+      const m = document.createElement('canvas'); m.width = bw; m.height = bh;
+      const mx = m.getContext('2d'); mx.translate(-bx0, -by0); mx.beginPath(); poly.forEach(([a, b], i) => (i ? mx.lineTo(a, b) : mx.moveTo(a, b))); mx.closePath(); mx.fill();
+      const md = mx.getImageData(0, 0, bw, bh).data, d = x.getImageData(bx0, by0, bw, bh);
+      for (let i = 0; i < bw * bh; i++) {
+        const a = md[i * 4 + 3] / 255; if (!a) continue;
+        for (let c = 0; c < 3; c++) d.data[i * 4 + c] = d.data[i * 4 + c] * (1 - a) + Math.min(255, d.data[i * 4 + c] * f[c]) * a;
+      }
+      x.putImageData(d, bx0, by0);
+    }
+    if (opts.text) {
+      x.font = `600 ${Math.round(36 * k)}px Manrope, sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle';
+      const dark = t[0] * 0.3 + t[1] * 0.59 + t[2] * 0.11 < 75;
+      x.fillStyle = dark ? 'rgba(255,240,225,.6)' : 'rgba(50,30,18,.72)';
+      x.fillText(opts.text, P.textX * k, P.textY * k);
+    }
+    if (!art) return;
+    // figuur in de gleuf
+    const { box } = art, aw = box.x1 - box.x0 + 1, ah = box.y1 - box.y0 + 1;
+    const maxW = (P.x1 - P.x0) * k * 0.98, maxH = (P.slotY - P.top) * k;
+    const sc = Math.min(maxW / aw, maxH / ah), fw = aw * sc, fh = ah * sc;
+    const fx = ((P.x0 + P.x1) / 2) * k - fw / 2, fy = P.slotY * k - fh + 2 * k;
+    const lay = document.createElement('canvas'); lay.width = aw; lay.height = ah;
+    const lx = lay.getContext('2d'), id = lx.createImageData(aw, ah), [r, g, b] = hex(opts.color);
+    for (let y = 0; y < ah; y++) for (let xx = 0; xx < aw; xx++) {
+      const a = Math.min(1, art.soft[(y + box.y0) * art.w + xx + box.x0] * 2.1), p = (y * aw + xx) * 4;
       id.data[p] = r; id.data[p + 1] = g; id.data[p + 2] = b; id.data[p + 3] = a * 255;
     }
     lx.putImageData(id, 0, 0);
-    const sh = document.createElement('canvas'); sh.width = bw; sh.height = bh;
-    const sx = sh.getContext('2d'); sx.drawImage(lay, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#2a1c10'; sx.fillRect(0, 0, bw, bh);
-    // schaduw op de achterwand, dan rand-licht, dan de print zelf
-    x.save(); x.globalAlpha = .22; x.filter = `blur(${Math.max(2, W / 260)}px)`; x.drawImage(sh, fx + W * .012, fy + H * .006, fw, fh); x.restore();
+    const side = document.createElement('canvas'); side.width = aw; side.height = ah;
+    const sx = side.getContext('2d'); sx.drawImage(lay, 0, 0); sx.globalCompositeOperation = 'source-in';
+    sx.fillStyle = `rgb(${Math.round(r * .55)},${Math.round(g * .55)},${Math.round(b * .55)})`; sx.fillRect(0, 0, aw, ah);
     lx.globalCompositeOperation = 'source-atop';
-    const hl = lx.createLinearGradient(0, 0, bw, bh); hl.addColorStop(0, '#ffffff40'); hl.addColorStop(.55, '#ffffff00'); hl.addColorStop(1, '#00000026');
-    lx.fillStyle = hl; lx.fillRect(0, 0, bw, bh);
-    x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(lay, fx, fy, fw, fh); x.restore();
-    // voetje
-    const pw = Math.max(fw * 1.08, W * .5), px = (W - pw) / 2, base = opts.base;
-    x.save(); x.filter = `blur(${W / 60}px)`; x.fillStyle = '#00000030'; x.fillRect(px + W * .02, baseTop + baseH * .7, pw, baseH * .5); x.restore();
-    const gr = x.createLinearGradient(0, baseTop, 0, baseTop + baseH); gr.addColorStop(0, shade(base, .08)); gr.addColorStop(1, shade(base, -.12));
-    x.fillStyle = gr; roundRect(x, px, baseTop, pw, baseH, W * .006); x.fill();
-    x.fillStyle = shade(base, .22); x.fillRect(px + 2, baseTop, pw - 4, baseH * .12);
-    x.fillStyle = shade(base, -.35); x.fillRect(px + pw * .06, baseTop + baseH * .04, pw * .88, Math.max(2, baseH * .05));
-    if (opts.text) {
-      x.font = `600 ${Math.round(baseH * .32)}px Manrope, sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle';
-      const dark = parseInt(base.slice(1, 3), 16) < 140; x.fillStyle = dark ? shade(base, .45) : shade(base, -.45); x.globalAlpha = .85; x.fillText(opts.text, px + pw - pw * .05, baseTop + baseH * .6); x.globalAlpha = 1;
-    }
+    const hl = lx.createLinearGradient(0, 0, aw * .8, ah); hl.addColorStop(0, 'rgba(255,248,235,.32)'); hl.addColorStop(.5, 'rgba(255,248,235,0)'); hl.addColorStop(1, 'rgba(0,0,0,.12)');
+    lx.fillStyle = hl; lx.fillRect(0, 0, aw, ah);
+    x.save(); x.imageSmoothingQuality = 'high';
+    x.globalAlpha = .18; x.filter = `blur(${3 * k}px)`; x.drawImage(side, fx + 10 * k, fy + 6 * k, fw, fh);
+    x.globalAlpha = 1; x.filter = 'none';
+    x.drawImage(side, fx + 2.2 * k, fy + 1.6 * k, fw, fh);
+    x.drawImage(lay, fx, fy, fw, fh);
+    x.restore();
   }
 
   // Publieke functie: maakt het voorbeeld en geeft een functie terug om kleur/tekst te wisselen
@@ -212,9 +206,12 @@
     await new Promise(r => setTimeout(r, 20));
     const art = lines(c, mask);
     if (!art) throw new Error('Geen persoon of dier gevonden');
-    compose(out, art, opts);
-    return o => compose(out, art, o);
+    const img = await plate();
+    compose(out, art, opts, img);
+    return o => compose(out, art, o, img);
   }
 
-  window.FotoInVorm = { make, warmup: () => session().catch(() => {}) };
+  async function empty(out, opts) { const img = await plate(); compose(out, null, opts, img); return o => compose(out, null, o, img); }
+
+  window.FotoInVorm = { make, empty, warmup: () => { plate(); session().catch(() => {}); } };
 })();

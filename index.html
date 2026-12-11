@@ -61,53 +61,69 @@ nav ul a:hover{color:var(--ink)}
       <li><a href="#werkwijze">Werkwijze</a></li>
       <li><a href="#ontwerp">Ontwerpen</a></li>
       <li><a href="#kleuren">Kleuren</a></li>
-      <li><a href="#huisdieren">Huisdieren</a></li>
+      <li><a href="#top" data-go="dier">Huisdieren</a></li>
       <li><a href="#vragen">Vragen</a></li>
     </ul>
-    <a class="btn" href="#ontwerp">Ontwerp<span class="l">&nbsp;jouw portret</span></a>
+    <a class="btn" href="#ontwerp">Ontwerp<span class="l"> jouw portret</span></a>
   </div>
 </nav>
 
 <style>
 #top{padding-block:clamp(28px,5vw,72px) clamp(40px,6vw,88px)}
-#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"top img" "rest img";column-gap:clamp(28px,5vw,72px);align-items:end}
+.h-top{grid-area:top}.h-img{grid-area:img;align-self:center}.h-rest{grid-area:rest;align-self:start}
+.seg{display:inline-flex;background:var(--sand);border-radius:999px;padding:4px;margin-bottom:22px;gap:2px}
+.seg button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font:600 15px Manrope,sans-serif;color:var(--muted);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.hero-img canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag.here{display:flex;flex-direction:column;gap:2px;right:16px;top:16px;bottom:auto;cursor:pointer}
+.tag.here[hidden]{display:none}
+.tag.here em{font-style:normal;margin-top:10px;min-height:42px;align-self:flex-start}
 #top h1{font-size:clamp(42px,6vw,76px);line-height:1.02}
 #top h1 i{color:var(--acc)}
-#top .lead{margin:22px 0 30px}
+#top .lead{margin:22px 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin:34px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust svg{flex:none;color:var(--ok)}
-.hero-img{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:var(--sand)}
+.hero-img{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4;background:var(--sand)}
 .hero-img img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;left:16px;bottom:16px;background:#fffffff0;border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 8px 30px #0000001a}
 .tag b{display:block;font-size:15px}
 .tag span{color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
-@media(max-width:820px){#top .wrap{grid-template-columns:1fr}.hero-img{order:-1;aspect-ratio:4/4.3}}
+@media(max-width:820px){#top .wrap{grid-template-columns:1fr;grid-template-areas:"top" "img" "rest"}#top{padding-top:18px}#top h1{font-size:clamp(36px,10vw,48px);margin-bottom:18px}.seg{display:flex;width:100%}.seg button{flex:1;padding:0 10px}.hero-img{aspect-ratio:1/1.05}.trust{margin-top:22px}#top .lead{margin:16px 0 20px;font-size:16px}#top .cta .btn{flex:1}}
 </style>
 <header id="top">
   <div class="wrap">
-    <div>
-      <p class="kicker">Lijntekening van jullie eigen foto</p>
-      <h1>Jullie mooiste foto, <i>in vorm</i> gebracht.</h1>
-      <p class="lead">Wij tekenen jullie foto na als sierlijke lijntekening en printen hem in 3D. Op een voetje met jullie eigen tekst, om neer te zetten in de vensterbank of op de kast. Voor het hele gezin, voor jullie tweetjes of voor die ene trouwe viervoeter.</p>
+    <div class="h-top">
+      <div class="seg" role="tablist" aria-label="Soort portret">
+        <button role="tab" type="button" data-mode="familie" aria-selected="true">Familie &amp; stel</button>
+        <button role="tab" type="button" data-mode="dier" aria-selected="false">Huisdier</button>
+      </div>
+      <p class="kicker" data-m="kicker">Lijntekening van jullie eigen foto</p>
+      <h1 data-m="h1">Jullie mooiste foto, <i>in vorm</i> gebracht.</h1>
+    </div>
+    <div class="h-img">
+      <div class="hero-img">
+        <img id="heroImg" src="img/naturel.webp" alt="Lijntekening van een gezin met twee kinderen, 3D-geprint in naturel, op een voetje in de vensterbank">
+        <canvas id="heroDier" width="1086" height="1448" hidden aria-label="Leeg voetje in de vensterbank met de naam Max"></canvas>
+        <div class="tag" id="heroTag"><b>Gezinsportret, naturel</b><span>3–4 figuren · vanaf € 44,95</span></div>
+        <label class="tag here" id="heroHere" for="tryFile" hidden><b>Jouw huisdier hier?</b><span>Upload een foto en zie hem direct op dit voetje</span><em class="btn">Kies een foto</em></label>
+      </div>
+      <p class="note">Voorbeeldfoto's ter illustratie.</p>
+    </div>
+    <div class="h-rest">
+      <p class="lead" data-m="lead">Wij maken van jullie foto een sierlijke lijntekening en printen die in 3D, op een voetje met jullie eigen tekst. Om neer te zetten in de vensterbank of op de kast.</p>
       <div class="cta">
-        <a class="btn" href="#ontwerp">Ontwerp jouw portret</a>
-        <a class="btn ghost" href="#probeer">Probeer met je eigen foto</a>
+        <a class="btn" href="#probeer">Probeer met je eigen foto</a>
+        <a class="btn ghost" href="#ontwerp">Bestellen</a>
       </div>
       <ul class="trust">
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Eerst een digitale proef</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Elke tekening uniek</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Betalen met iDEAL</li>
       </ul>
-    </div>
-    <div>
-      <div class="hero-img">
-        <img src="img/naturel.webp" alt="Lijntekening van een gezin met twee kinderen, 3D-geprint in naturel, op een voetje in de vensterbank">
-        <div class="tag"><b>Gezinsportret, naturel</b><span>3–4 figuren · vanaf € 44,95</span></div>
-      </div>
-      <p class="note">Voorbeeldfoto's ter illustratie.</p>
     </div>
   </div>
 </header>
@@ -124,7 +140,7 @@ nav ul a:hover{color:var(--ink)}
 .tip b{display:flex;gap:8px;align-items:center;font-size:14.5px;margin-bottom:2px}
 .tip.ok b svg{color:var(--ok)}.tip.no b svg{color:#b4442f}
 .tip span{color:var(--muted)}
-.stage{position:relative;border-radius:22px;overflow:hidden;background:#ece4d8;aspect-ratio:4/5}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#ece4d8;aspect-ratio:3/4}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage .busy{position:absolute;inset:auto 16px 16px 16px;background:#ffffffee;border-radius:14px;padding:12px 16px;font-size:14px;display:none;align-items:center;gap:12px;box-shadow:0 8px 30px #0000001a}
 .stage .busy.on{display:flex}
@@ -142,8 +158,8 @@ nav ul a:hover{color:var(--ink)}
 <section id="probeer" class="band" style="background:var(--sand)">
   <div class="wrap">
     <p class="kicker">Probeer het direct</p>
-    <h2>Zie jullie eigen foto meteen in vorm</h2>
-    <p class="lead" style="margin-top:18px">Upload een foto van jullie gezin, jullie tweetjes of je huisdier. Binnen een paar seconden zie je een eerste impressie van jullie portret, in de kleur die je kiest.</p>
+    <h2 data-m="p_h2">Zie jullie eigen foto meteen in vorm</h2>
+    <p class="lead" style="margin-top:18px" data-m="p_lead">Upload een foto van jullie gezin of jullie tweetjes. Binnen een paar seconden zie je een eerste impressie van jullie portret, in de kleur die je kiest.</p>
     <div class="grid">
       <div>
         <label class="up" id="up" for="tryFile">
@@ -163,7 +179,7 @@ nav ul a:hover{color:var(--ink)}
       <div>
         <div class="stage">
           <img id="stageImg" src="img/naturel.webp" alt="Voorbeeld van een lijntekening in naturel">
-          <canvas id="stage" width="900" height="1125" hidden></canvas>
+          <canvas id="stage" width="900" height="1200" hidden></canvas>
           <span class="lbl" id="stageLbl">Voorbeeld</span>
           <div class="busy" id="busy"><span class="spin"></span><span id="busyTxt">Bezig…</span></div>
         </div>
@@ -207,7 +223,7 @@ nav ul a:hover{color:var(--ink)}
 .step p{margin:0;color:var(--muted);font-size:15.5px}
 .step small{display:block;margin-top:12px;font-size:13px;font-weight:600;color:var(--acc)}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
-@media(max-width:520px){.steps{grid-template-columns:1fr}}
+@media(max-width:620px){.steps{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:6px}.step{scroll-snap-align:start}}
 </style>
 <section id="werkwijze" class="band">
   <div class="wrap">
@@ -247,7 +263,7 @@ nav ul a:hover{color:var(--ink)}
 #ontwerp{background:var(--sand)}
 .cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start;margin-top:36px}
 .pv{position:sticky;top:90px}
-.pv .frame{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#e8e1d6}
+.pv .frame{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;background:#e8e1d6}
 .pv .frame img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
 .plaque{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fffffff2;border-radius:999px;padding:9px 18px;font:500 17px Newsreader,serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 24px #0000001f}
 .plaque:empty{display:none}
@@ -355,42 +371,6 @@ legend span{font-weight:400;color:var(--muted)}
 </section>
 
 <style>
-#huisdieren{background:#ece5da}
-#huisdieren .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.pet{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:5/4;background:radial-gradient(120% 90% at 30% 20%,#fbf7ef,#e6dccd 60%,#d9ccb8);display:flex;align-items:flex-end;justify-content:center;padding:0 8% 9%}
-.pet::before{content:"";position:absolute;inset:0 0 auto auto;width:42%;height:75%;background:linear-gradient(180deg,#ffffff55,#ffffff00);border-left:10px solid #ffffff70}
-.pet .stand{position:relative;width:100%}
-.pet img{width:100%;margin-bottom:-6%}
-.pet .base{height:34px;border-radius:4px;background:linear-gradient(#a8744f,#8a5a3b);box-shadow:0 14px 24px #5d3c2740;position:relative}
-.pet .base::after{content:"Max & Lotte";position:absolute;right:18px;top:7px;font:500 15px Newsreader,serif;color:#f3e3d2}
-.list{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:12px}
-.list li{display:flex;gap:12px;font-size:16px}
-.list svg{flex:none;color:var(--acc);margin-top:3px}
-@media(max-width:820px){#huisdieren .wrap{grid-template-columns:1fr}}
-</style>
-<section id="huisdieren" class="band">
-  <div class="wrap">
-    <div>
-      <div class="pet" role="img" aria-label="Lijntekening van iemand met een hond, op een houten voetje met de tekst Max en Lotte">
-        <div class="stand"><img src="img/huisdier.svg" alt=""><div class="base"></div></div>
-      </div>
-      <p class="note">Impressie in walnoot.</p>
-    </div>
-    <div>
-      <p class="kicker">Huisdieren</p>
-      <h2>Ook jullie hond of kat hoort erbij</h2>
-      <p class="lead" style="margin-top:18px">Een huisdier is familie. Zet hem samen met jullie op het portret, of geef hem een eigen plekje. Ook een mooie herinnering aan een maatje dat er niet meer is.</p>
-      <ul class="list">
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Honden, katten, konijnen en paarden</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Alleen het dier, of samen met het baasje</li>
-        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Met zijn naam op het voetje</li>
-      </ul>
-      <a class="btn" href="#ontwerp" data-kind="dier">Ontwerp een huisdierportret</a>
-    </div>
-  </div>
-</section>
-
-<style>
 #waarom .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
 .card{background:var(--sand);border-radius:18px;padding:28px}
 .card h3{font-size:26px;margin-bottom:10px}
@@ -399,7 +379,7 @@ legend span{font-weight:400;color:var(--muted)}
 .prices div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;align-items:center;gap:16px;font-size:15px}
 .prices i{display:block;height:10px;border-radius:999px;background:var(--acc)}
 .prices b{font-weight:600}
-@media(max-width:820px){#waarom .grid{grid-template-columns:1fr}.prices div{grid-template-columns:minmax(0,1fr) auto}.prices div i{display:none}}
+@media(max-width:820px){#waarom .grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory}#waarom .card{scroll-snap-align:start}.prices div{grid-template-columns:minmax(0,1fr) auto}.prices div i{display:none}}
 </style>
 <section id="waarom" class="band">
   <div class="wrap">
@@ -451,7 +431,7 @@ footer .base{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;
       <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a>
       <p style="margin-top:14px;max-width:38ch">Lijntekeningen van jullie eigen foto, 3D-geprint om neer te zetten.</p>
     </div>
-    <div><h4>Winkel</h4><ul><li><a href="#ontwerp">Ontwerp jouw portret</a></li><li><a href="#kleuren">Kleuren</a></li><li><a href="#huisdieren">Huisdieren</a></li></ul></div>
+    <div><h4>Winkel</h4><ul><li><a href="#ontwerp">Ontwerp jouw portret</a></li><li><a href="#kleuren">Kleuren</a></li><li><a href="#top" data-go="dier">Huisdieren</a></li></ul></div>
     <div><h4>Service</h4><ul><li><a href="#werkwijze">Werkwijze</a></li><li><a href="#vragen">Veelgestelde vragen</a></li><li>Voorwaarden en privacy (volgt)</li></ul></div>
     <div class="base"><span>© 2026 Foto in Vorm · fotoinvorm.nl · KvK-nummer volgt</span><span>Voorbeeldwebsite · prijzen voorlopig</span></div>
   </div>
@@ -471,6 +451,18 @@ dialog::backdrop{background:#1d1b1866}
 .done{text-align:center;padding:10px 0}
 .done svg{color:var(--ok);margin:0 auto 12px}
 </style>
+
+<style>
+.mbar{display:none}
+@media(max-width:700px){
+ .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+ .mbar .btn{flex:1;min-height:46px;padding:0 10px}
+ body{padding-bottom:72px}
+ .band{padding-block:44px}
+ h2{font-size:clamp(30px,8.4vw,38px)}
+}
+</style>
+<div class="mbar"><a class="btn ghost" href="#probeer">Probeer je foto</a><a class="btn" href="#ontwerp">Bestellen</a></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
 <script src="preview.js"></script>
@@ -478,10 +470,10 @@ dialog::backdrop{background:#1d1b1866}
 {
 const eur = n => '€ ' + n.toFixed(2).replace('.', ',');
 const colors = [
-  { id: 'naturel', name: 'Naturel', hex: '#d8c3a6', line: '#b8946b', base: '#d6b690', text: 'Licht en zacht, past overal. Op een naturel voetje.' },
-  { id: 'taupe', name: 'Taupe', hex: '#b99c7f', line: '#a2856a', base: '#b89c80', text: 'Warm grijsbruin, rustig en tijdloos.' },
-  { id: 'walnoot', name: 'Walnoot', hex: '#7b5236', line: '#6e4630', base: '#7a4e33', text: 'Diep bruin met de warmte van hout.' },
-  { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', line: '#1d1b19', base: '#262422', text: 'Strak en grafisch, op een zwart voetje.' },
+  { id: 'naturel', name: 'Naturel', hex: '#d8c3a6', line: '#b8946b', base: '#88623f', text: 'Licht en zacht, past overal. Op een naturel voetje.' },
+  { id: 'taupe', name: 'Taupe', hex: '#b99c7f', line: '#a2856a', base: '#746252', text: 'Warm grijsbruin, rustig en tijdloos.' },
+  { id: 'walnoot', name: 'Walnoot', hex: '#7b5236', line: '#6e4630', base: '#583622', text: 'Diep bruin met de warmte van hout.' },
+  { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', line: '#1d1b19', base: '#22201f', text: 'Strak en grafisch, op een zwart voetje.' },
 ];
 const kinds = [
   { id: 'gezin', name: 'Gezin', title: 'Gezinsportret', text: 'Liefste oma' },
@@ -540,10 +532,11 @@ function render() {
   $('colorName').textContent = c.name;
   document.querySelectorAll('#dots button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
   if (document.activeElement !== $('tryTxt')) $('tryTxt').value = $('txt').value;
-  if (!$('stageImg').hidden) { $('stageImg').src = `img/${c.id}.webp`; }
+  if (!$('stageImg').hidden && st.mode !== 'dier') { $('stageImg').src = `img/${c.id}.webp`; }
+  if (st.mode === 'dier' && typeof drawEmpty === 'function') drawEmpty();
   if (typeof refresh === 'function' && restyle) refresh();
   const img = $('pvImg');
-  if (!restyle && !img.src.endsWith(`img/${c.id}.webp`)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = `img/${c.id}.webp`; }
+  if (!restyle && st.mode !== 'dier' && !img.src.endsWith(`img/${c.id}.webp`)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = `img/${c.id}.webp`; }
   img.alt = `Voorbeeld van een portret in ${c.name.toLowerCase()}`;
   document.querySelectorAll('#thumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
   $('pvText').textContent = $('txt').value.trim();
@@ -563,6 +556,7 @@ $('form').addEventListener('change', e => {
     if (n === 'kind') {
       const k = kinds.find(x => x.id === st.kind);
       $('txt').value = k.text;
+      if ((st.kind === 'dier') !== (st.mode === 'dier')) { setMode(st.kind === 'dier' ? 'dier' : 'familie'); st.kind = e.target.value; $('kind').querySelector(`[value=${st.kind}]`).checked = true; }
       if (st.kind === 'dier' && st.size !== 's') { st.size = 's'; $('size').querySelector('[value=s]').checked = true; }
       if (st.kind === 'stel') { st.size = 's'; $('size').querySelector('[value=s]').checked = true; }
     }
@@ -619,6 +613,45 @@ $('dots').addEventListener('click', e => {
 });
 $('tryTxt').addEventListener('input', () => { $('txt').value = $('tryTxt').value; render(); });
 $('up').addEventListener('pointerenter', () => window.FotoInVorm.warmup(), { once: true });
+
+// ---------- familie of huisdier ----------
+const modes = {
+  familie: { kicker: 'Lijntekening van jullie eigen foto', h1: 'Jullie mooiste foto, <i>in vorm</i> gebracht.',
+    lead: 'Wij maken van jullie foto een sierlijke lijntekening en printen die in 3D, op een voetje met jullie eigen tekst. Om neer te zetten in de vensterbank of op de kast.',
+    p_h2: 'Zie jullie eigen foto meteen in vorm', p_lead: 'Upload een foto van jullie gezin of jullie tweetjes. Binnen een paar seconden zie je een eerste impressie, in de kleur die je kiest.',
+    t2b: 'Iedereen in beeld', t2: 'Van hoofd tot in elk geval de schouders.', t4b: 'Te ver weg', t4: 'Kleine figuurtjes verliezen hun details.',
+    kind: 'gezin', size: 'm', text: 'Liefste oma' },
+  dier: { kicker: 'Lijntekening van je huisdier', h1: 'Je trouwe viervoeter, <i>in vorm</i> gebracht.',
+    lead: 'Hond, kat, konijn of paard: wij maken van je foto een sierlijke lijntekening op een voetje met zijn naam. Ook een mooie herinnering aan een maatje dat er niet meer is.',
+    p_h2: 'Zie je huisdier meteen in vorm', p_lead: 'Upload een foto van je hond, kat of ander huisdier. Binnen een paar seconden zie je hem op het voetje staan, in de kleur die je kiest.',
+    t2b: 'Helemaal in beeld', t2: 'Oren, poten en staart zichtbaar.', t4b: 'Van te ver weg', t4: 'Fotografeer op ooghoogte van je dier.',
+    kind: 'dier', size: 's', text: 'Max' },
+};
+let emptyStyle = null;
+async function drawEmpty() {
+  const c = colors.find(x => x.id === st.color), o = { color: c.line, base: c.base, text: $('txt').value.trim() || 'Max' };
+  const cv = $('heroDier');
+  if (!emptyStyle) emptyStyle = await window.FotoInVorm.empty(cv, o); else emptyStyle(o);
+  const url = cv.toDataURL('image/jpeg', 0.88);
+  if (!restyle) { $('stageImg').src = url; $('pvImg').src = url; $('pvText').hidden = true; }
+}
+function setMode(m) {
+  if (st.mode === m) return;
+  st.mode = m;
+  const d = modes[m];
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
+  document.querySelectorAll('[data-m]').forEach(el => { if (d[el.dataset.m] != null) el.innerHTML = d[el.dataset.m]; });
+  const dier = m === 'dier';
+  $('heroImg').hidden = dier; $('heroDier').hidden = !dier; $('heroTag').hidden = dier; $('heroHere').hidden = !dier;
+  st.kind = d.kind; $('kind').querySelector(`[value=${d.kind}]`).checked = true;
+  st.size = d.size; $('size').querySelector(`[value=${d.size}]`).checked = true;
+  $('txt').value = d.text; $('tryTxt').value = d.text;
+  if (!dier && !restyle) { $('pvText').hidden = false; }
+  render();
+}
+st.mode = 'familie';
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.go)));
 
 const dlg = $('dlg');
 function checkout() {
