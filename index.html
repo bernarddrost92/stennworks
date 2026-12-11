@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg">
+<title>Foto in Vorm</title>
+<meta name="claude:search" content="Voorbeeld-webshop voor 3D-geprinte lijntekeningen van een eigen foto: familieportretten, stellen en huisdieren op een voetje. Je kiest soort, aantal figuren, kleur, formaat en tekst, uploadt een foto en rekent af. Rustig, licht ontwerp met grote productfoto's, een stappenplan en veelgestelde vragen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfaf8;--sand:#f1ece4;--line:#e3dbcf;--ink:#1d1b18;--muted:#6f675e;--acc:#7b5236;--acc2:#5d3c27;--ok:#4f6b4a}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(32px,4.4vw,52px)}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 1.4em;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 15px Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.lead{color:var(--muted);font-size:17px;max-width:60ch}
+.kicker{color:var(--acc);font-weight:600;font-size:14px;margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo b{font:500 23px Newsreader,serif;letter-spacing:-.01em;white-space:nowrap}
+.logo b i{font-style:italic;color:var(--acc)}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:15px}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--ink)}
+@media(max-width:880px){nav ul{display:none}}
+@media(max-width:520px){nav .btn .l{display:none}nav .btn{padding:0 1.1em;font-size:14px}}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Foto in Vorm, naar boven">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 33V17a12 12 0 0 1 24 0v16"/>
+        <circle cx="16.5" cy="17.5" r="3.4"/>
+        <circle cx="24" cy="15.5" r="3.8"/>
+        <path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/>
+        <path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/>
+      </svg>
+      <b>Foto <i>in</i> Vorm</b>
+    </a>
+    <ul>
+      <li><a href="#werkwijze">Werkwijze</a></li>
+      <li><a href="#ontwerp">Ontwerpen</a></li>
+      <li><a href="#kleuren">Kleuren</a></li>
+      <li><a href="#huisdieren">Huisdieren</a></li>
+      <li><a href="#vragen">Vragen</a></li>
+    </ul>
+    <a class="btn" href="#ontwerp">Ontwerp<span class="l">&nbsp;jouw portret</span></a>
+  </div>
+</nav>
+
+<style>
+#top{padding-block:clamp(28px,5vw,72px) clamp(40px,6vw,88px)}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center}
+#top h1{font-size:clamp(42px,6vw,76px);line-height:1.02}
+#top h1 i{color:var(--acc)}
+#top .lead{margin:22px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin:34px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.trust li{display:flex;align-items:center;gap:8px}
+.trust svg{flex:none;color:var(--ok)}
+.hero-img{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:var(--sand)}
+.hero-img img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:16px;bottom:16px;background:#fffffff0;border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 8px 30px #0000001a}
+.tag b{display:block;font-size:15px}
+.tag span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:820px){#top .wrap{grid-template-columns:1fr}.hero-img{order:-1;aspect-ratio:4/4.3}}
+</style>
+<header id="top">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Lijntekening van jullie eigen foto</p>
+      <h1>Jullie mooiste foto, <i>in vorm</i> gebracht.</h1>
+      <p class="lead">Wij tekenen jullie foto na als sierlijke lijntekening en printen hem in 3D. Op een voetje met jullie eigen tekst, om neer te zetten in de vensterbank of op de kast. Voor het hele gezin, voor jullie tweetjes of voor die ene trouwe viervoeter.</p>
+      <div class="cta">
+        <a class="btn" href="#ontwerp">Ontwerp jouw portret</a>
+        <a class="btn ghost" href="#werkwijze">Zo werkt het</a>
+      </div>
+      <ul class="trust">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Eerst een digitale proef</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Elke tekening uniek</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Betalen met iDEAL</li>
+      </ul>
+    </div>
+    <div>
+      <div class="hero-img">
+        <img src="img/naturel.webp" alt="Lijntekening van een gezin met twee kinderen, 3D-geprint in naturel, op een voetje in de vensterbank">
+        <div class="tag"><b>Gezinsportret, naturel</b><span>3–4 figuren · vanaf € 44,95</span></div>
+      </div>
+      <p class="note">Voorbeeldfoto's ter illustratie.</p>
+    </div>
+  </div>
+</header>
+
+<style>
+#kleuren{background:var(--sand)}
+#kleuren .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.rail figure{margin:0;scroll-snap-align:start}
+.rail img{border-radius:16px;aspect-ratio:3/4;object-fit:cover;width:100%;background:#e8e1d6}
+.rail figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:15px}
+.rail figcaption b{display:flex;align-items:center;gap:8px}.rail figcaption i{width:14px;height:14px;border-radius:50%;border:1px solid #0000002a}.rail p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.band{padding-block:clamp(48px,7vw,104px)}
+@media(max-width:700px){.rail{grid-auto-columns:78%}}
+</style>
+<section id="kleuren" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Vier tinten, elk met een eigen sfeer</h2>
+      <p class="lead" style="margin:0;max-width:44ch">Elke kleur komt met een bijpassend voetje. Kies wat past bij jullie interieur.</p>
+    </div>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<style>
+#werkwijze .wrap>p.lead{margin:18px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s}
+.step{border-top:1px solid var(--ink);padding-top:18px}
+.step svg{color:var(--acc);margin-bottom:18px}
+.step h3{font-size:26px;margin-bottom:8px}
+.step p{margin:0;color:var(--muted);font-size:15.5px}
+.step small{display:block;margin-top:12px;font-size:13px;font-weight:600;color:var(--acc)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+</style>
+<section id="werkwijze" class="band">
+  <div class="wrap">
+    <p class="kicker">Werkwijze</p>
+    <h2>Van jullie foto naar een portret om neer te zetten</h2>
+    <p class="lead">Je hoeft niets te kunnen of te weten. Jij kiest en stuurt een foto, wij doen de rest, en jij keurt alles eerst goed.</p>
+    <div class="steps">
+      <div class="step">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="28" height="22" rx="3"/><circle cx="15" cy="17" r="3"/><path d="M7 28l9-8 6 5 4-3 7 6"/></svg>
+        <h3>Kies en upload</h3>
+        <p>Kies het soort portret, de kleur en het formaat. Upload een foto waarop iedereen goed te zien is.</p>
+        <small>2 minuten</small>
+      </div>
+      <div class="step">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32l3-9L26 8l6 6-15 15z"/><path d="M23 11l6 6"/><path d="M8 32l7-2"/></svg>
+        <h3>Wij tekenen</h3>
+        <p>We maken van jullie foto een strakke lijntekening, met de details die jullie typeren: kapsel, kleding, houding.</p>
+        <small>1–2 werkdagen</small>
+      </div>
+      <div class="step">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="26" height="28" rx="3"/><path d="M13 20l5 5 9-10"/></svg>
+        <h3>Jij keurt goed</h3>
+        <p>Je krijgt een digitale proef per e-mail. Iets aanpassen? Dat doen we, tot je helemaal blij bent.</p>
+        <small>Pas daarna printen we</small>
+      </div>
+      <div class="step">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l14-7 14 7v13l-14 7-14-7z"/><path d="M6 14l14 7 14-7M20 21v13"/></svg>
+        <h3>Wij printen en versturen</h3>
+        <p>Laag voor laag geprint, op het voetje gezet en zorgvuldig ingepakt. Klaar om te geven of neer te zetten.</p>
+        <small>Binnen 7 werkdagen na goedkeuring</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#ontwerp{background:var(--sand)}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start;margin-top:36px}
+.pv{position:sticky;top:90px}
+.pv .frame{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#e8e1d6}
+.pv .frame img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.plaque{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fffffff2;border-radius:999px;padding:9px 18px;font:500 17px Newsreader,serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 24px #0000001f}
+.plaque:empty{display:none}
+.thumbs{display:flex;gap:10px;margin-top:12px}
+.thumbs button{flex:1;padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
+.thumbs button[aria-pressed=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.opts{background:var(--bg);border-radius:20px;padding:clamp(20px,3vw,34px)}
+.opts h3{font-size:30px}
+.price{font:500 30px Newsreader,serif;margin:6px 0 4px}
+.price small{font:14px Manrope,sans-serif;color:var(--muted)}
+fieldset{border:0;padding:0;margin:26px 0 0}
+legend{font-weight:600;font-size:15px;margin-bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%}
+legend span{font-weight:400;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chips label span{display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;font-size:15px;background:#fff;cursor:pointer;transition:border-color .2s}
+.chips label span em{font-style:normal;font-size:13px;color:var(--muted)}
+.chips input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chips input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.sw label span{flex-direction:row;align-items:center;gap:10px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #0000002a;flex:none}
+.field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:16px Manrope,sans-serif;background:#fff;color:var(--ink)}
+.field:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed #cdbfae;border-radius:14px;padding:14px;background:#fff;cursor:pointer}
+.drop:hover{border-color:var(--acc)}
+.drop .ph{width:56px;height:56px;border-radius:10px;background:var(--sand) center/cover;flex:none;display:grid;place-items:center;color:var(--acc)}
+.drop b{display:block;font-size:15px}
+.drop span{font-size:13px;color:var(--muted)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--ink);margin-top:2px;flex:none}
+.check em{font-style:normal;color:var(--muted);display:block;font-size:13px}
+.sum{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted);padding:3px 0}
+.row.total{color:var(--ink);font-weight:700;font-size:18px;margin-top:8px}
+.buy{width:100%;margin-top:18px;min-height:54px;font-size:16px}
+.pay{display:flex;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.pay span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:#fff}
+@media(max-width:880px){.cfg{grid-template-columns:1fr}.pv{position:static}}
+</style>
+<section id="ontwerp" class="band">
+  <div class="wrap">
+    <p class="kicker">Ontwerp jouw portret</p>
+    <h2>Stel het samen, wij maken het waar</h2>
+    <div class="cfg">
+      <div class="pv">
+        <div class="frame">
+          <img id="pvImg" src="img/naturel.webp" alt="Voorbeeld van het gekozen portret">
+          <div class="plaque" id="pvText">Liefste oma</div>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <p class="note">Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.</p>
+      </div>
+
+      <form class="opts" id="form" novalidate>
+        <h3 id="title">Gezinsportret</h3>
+        <p class="price" id="price">€ 44,95 <small>incl. btw</small></p>
+
+        <fieldset>
+          <legend>Wat wil je laten maken?</legend>
+          <div class="chips" id="kind"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Aantal figuren <span>mensen én dieren tellen mee</span></legend>
+          <div class="chips" id="size"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Kleur <span id="colorName">Naturel</span></legend>
+          <div class="chips sw" id="color"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Formaat</legend>
+          <div class="chips" id="format"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend><label for="txt">Tekst op het voetje</label><span id="count">11/24</span></legend>
+          <input class="field" id="txt" maxlength="24" value="Liefste oma" placeholder="Bijvoorbeeld: Familie de Vries · 2026">
+        </fieldset>
+
+        <fieldset>
+          <legend>Jullie foto</legend>
+          <label class="drop" for="file">
+            <span class="ph" id="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
+            <span><b id="fileName">Kies of sleep een foto</b><span>Iedereen goed in beeld, liefst van voren. Je kunt hem ook later mailen.</span></span>
+          </label>
+          <input type="file" id="file" accept="image/*" hidden>
+        </fieldset>
+
+        <fieldset>
+          <legend>Extra</legend>
+          <label class="check"><input type="checkbox" id="gift"><span>Cadeauverpakking met kaartje <em>+ € 3,95 · met jouw persoonlijke boodschap</em></span></label>
+        </fieldset>
+
+        <div class="sum" id="sum"></div>
+        <button class="btn buy" type="submit">Afrekenen</button>
+        <div class="pay"><span>iDEAL</span><span>Bancontact</span><span>Creditcard</span><span>via Mollie</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+#huisdieren{background:#ece5da}
+#huisdieren .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.pet{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:5/4;background:radial-gradient(120% 90% at 30% 20%,#fbf7ef,#e6dccd 60%,#d9ccb8);display:flex;align-items:flex-end;justify-content:center;padding:0 8% 9%}
+.pet::before{content:"";position:absolute;inset:0 0 auto auto;width:42%;height:75%;background:linear-gradient(180deg,#ffffff55,#ffffff00);border-left:10px solid #ffffff70}
+.pet .stand{position:relative;width:100%}
+.pet img{width:100%;margin-bottom:-6%}
+.pet .base{height:34px;border-radius:4px;background:linear-gradient(#a8744f,#8a5a3b);box-shadow:0 14px 24px #5d3c2740;position:relative}
+.pet .base::after{content:"Max & Lotte";position:absolute;right:18px;top:7px;font:500 15px Newsreader,serif;color:#f3e3d2}
+.list{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:12px}
+.list li{display:flex;gap:12px;font-size:16px}
+.list svg{flex:none;color:var(--acc);margin-top:3px}
+@media(max-width:820px){#huisdieren .wrap{grid-template-columns:1fr}}
+</style>
+<section id="huisdieren" class="band">
+  <div class="wrap">
+    <div>
+      <div class="pet" role="img" aria-label="Lijntekening van iemand met een hond, op een houten voetje met de tekst Max en Lotte">
+        <div class="stand"><img src="img/huisdier.svg" alt=""><div class="base"></div></div>
+      </div>
+      <p class="note">Impressie in walnoot.</p>
+    </div>
+    <div>
+      <p class="kicker">Huisdieren</p>
+      <h2>Ook jullie hond of kat hoort erbij</h2>
+      <p class="lead" style="margin-top:18px">Een huisdier is familie. Zet hem samen met jullie op het portret, of geef hem een eigen plekje. Ook een mooie herinnering aan een maatje dat er niet meer is.</p>
+      <ul class="list">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Honden, katten, konijnen en paarden</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Alleen het dier, of samen met het baasje</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Met zijn naam op het voetje</li>
+      </ul>
+      <a class="btn" href="#ontwerp" data-kind="dier">Ontwerp een huisdierportret</a>
+    </div>
+  </div>
+</section>
+
+<style>
+#waarom .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.card{background:var(--sand);border-radius:18px;padding:28px}
+.card h3{font-size:26px;margin-bottom:10px}
+.card p{margin:0;color:var(--muted)}
+.prices{margin-top:56px;display:grid;gap:10px}
+.prices div{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;align-items:center;gap:16px;font-size:15px}
+.prices i{display:block;height:10px;border-radius:999px;background:var(--acc)}
+.prices b{font-weight:600}
+@media(max-width:820px){#waarom .grid{grid-template-columns:1fr}.prices div{grid-template-columns:minmax(0,1fr) auto}.prices div i{display:none}}
+</style>
+<section id="waarom" class="band">
+  <div class="wrap">
+    <p class="kicker">Waarom Foto in Vorm</p>
+    <h2>Een cadeau dat niemand anders heeft</h2>
+    <div class="grid">
+      <div class="card"><h3>Echt van jullie</h3><p>Geen standaardfiguurtjes: elke tekening maken we opnieuw, op basis van jullie eigen foto.</p></div>
+      <div class="card"><h3>Eerst zien, dan printen</h3><p>Je ziet de tekening altijd eerst als digitale proef. We printen pas als jij tevreden bent.</p></div>
+      <div class="card"><h3>Gemaakt in Nederland</h3><p>Getekend, geprint en ingepakt in ons eigen atelier. Laag voor laag, met aandacht voor elk detail.</p></div>
+    </div>
+    <div class="prices" id="prices"></div>
+  </div>
+</section>
+
+<style>
+#vragen .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px)}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-size:17px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 26px/1 Manrope,sans-serif;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 20px;color:var(--muted);max-width:62ch}
+@media(max-width:820px){#vragen .wrap{grid-template-columns:1fr}}
+</style>
+<section id="vragen" class="band" style="background:var(--sand)">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Vragen</p>
+      <h2>Goed om te weten</h2>
+      <p class="lead" style="margin-top:18px">Staat je vraag er niet bij? Stuur ons gerust een bericht.</p>
+    </div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<style>
+footer{padding-block:56px 34px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:32px}
+footer p,footer li{color:var(--muted);font-size:15px;margin:0}
+footer ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+footer h4{margin:0;font-size:15px}
+footer .base{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}}
+</style>
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a>
+      <p style="margin-top:14px;max-width:38ch">Lijntekeningen van jullie eigen foto, 3D-geprint om neer te zetten.</p>
+    </div>
+    <div><h4>Winkel</h4><ul><li><a href="#ontwerp">Ontwerp jouw portret</a></li><li><a href="#kleuren">Kleuren</a></li><li><a href="#huisdieren">Huisdieren</a></li></ul></div>
+    <div><h4>Service</h4><ul><li><a href="#werkwijze">Werkwijze</a></li><li><a href="#vragen">Veelgestelde vragen</a></li><li>Voorwaarden en privacy (volgt)</li></ul></div>
+    <div class="base"><span>© 2026 Foto in Vorm · fotoinvorm.nl · KvK-nummer volgt</span><span>Voorbeeldwebsite · prijzen voorlopig</span></div>
+  </div>
+</footer>
+
+<style>
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));box-shadow:0 30px 80px #00000040;color:var(--ink)}
+dialog::backdrop{background:#1d1b1866}
+.dlg{padding:28px}
+.dlg h3{font-size:30px;margin-bottom:6px}
+.dlg .row{font-size:15px}
+.dlg label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.dlg .actions .btn{flex:1}
+.mollie{margin-top:16px;padding:14px;border-radius:14px;background:var(--sand);font-size:14px;color:var(--muted)}
+.done{text-align:center;padding:10px 0}
+.done svg{color:var(--ok);margin:0 auto 12px}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+const eur = n => '€ ' + n.toFixed(2).replace('.', ',');
+const colors = [
+  { id: 'naturel', name: 'Naturel', hex: '#d8c3a6', text: 'Licht en zacht, past overal. Op een naturel voetje.' },
+  { id: 'taupe', name: 'Taupe', hex: '#b99c7f', text: 'Warm grijsbruin, rustig en tijdloos.' },
+  { id: 'walnoot', name: 'Walnoot', hex: '#7b5236', text: 'Diep bruin met de warmte van hout.' },
+  { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', text: 'Strak en grafisch, op een zwart voetje.' },
+];
+const kinds = [
+  { id: 'gezin', name: 'Gezin', title: 'Gezinsportret', text: 'Liefste oma' },
+  { id: 'stel', name: 'Stel', title: 'Portret van jullie tweeën', text: 'Voor altijd' },
+  { id: 'dier', name: 'Huisdier', title: 'Huisdierportret', text: 'Max' },
+  { id: 'vrij', name: 'Vrij ontwerp', title: 'Portret naar wens', text: 'Familie de Vries' },
+];
+const sizes = [
+  { id: 's', name: '1–2 figuren', price: 39.95 },
+  { id: 'm', name: '3–4 figuren', price: 44.95 },
+  { id: 'l', name: '5–6 figuren', price: 54.95 },
+  { id: 'xl', name: '7–8 figuren', price: 64.95 },
+];
+const formats = [
+  { id: 'std', name: 'Standaard', note: 'ca. 15 × 13 cm', extra: 0 },
+  { id: 'groot', name: 'Groot', note: 'ca. 22 × 19 cm', extra: 15 },
+];
+const ship = 4.95, gift = 3.95, freeFrom = 60;
+const st = { kind: 'gezin', size: 'm', color: 'naturel', format: 'std', gift: false, file: null };
+const $ = id => document.getElementById(id);
+
+const chip = (group, o, label, sub) =>
+  `<label><input type="radio" name="${group}" value="${o.id}" ${st[group] === o.id ? 'checked' : ''}><span>${label}${sub ? `<em>${sub}</em>` : ''}</span></label>`;
+
+$('kind').innerHTML = kinds.map(k => chip('kind', k, k.name)).join('');
+$('size').innerHTML = sizes.map(s => chip('size', s, s.name, eur(s.price))).join('');
+$('color').innerHTML = colors.map(c => chip('color', c, `<i style="background:${c.hex}"></i>${c.name}`)).join('');
+$('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
+$('thumbs').innerHTML = colors.map(c => `<button type="button" data-c="${c.id}" aria-label="${c.name}" aria-pressed="${st.color === c.id}"><img src="img/${c.id}-s.webp" alt=""></button>`).join('');
+$('rail').innerHTML = colors.map(c => `<figure><img src="img/${c.id}-s.webp" alt="Lijntekening in ${c.name.toLowerCase()} op een voetje" loading="lazy"><figcaption><b><i style="background:${c.hex}"></i>${c.name}</b></figcaption><p>${c.text}</p></figure>`).join('');
+const max = sizes[sizes.length - 1].price + formats[1].extra;
+$('prices').innerHTML = '<h3 style="font-size:26px;margin-bottom:8px">Prijzen</h3>' + sizes.map(s => `<div><span>${s.name}</span><i style="width:${(s.price / max) * 100}%"></i><b>${eur(s.price)}</b></div>`).join('') +
+  `<p class="note">Groot formaat + ${eur(formats[1].extra)} · verzending ${eur(ship)}, gratis vanaf ${eur(freeFrom)}</p>`;
+
+const faq = [
+  ['Wat voor foto heb ik nodig?', 'Een scherpe foto waarop iedereen goed te zien is, het liefst van voren en niet te donker. Heb je personen op verschillende foto’s? Stuur ze allemaal mee, dan zetten we ze samen op één portret.'],
+  ['Hoe lang duurt het voordat ik het heb?', 'Binnen 1 à 2 werkdagen krijg je de digitale proef. Na jouw goedkeuring printen en versturen we binnen 7 werkdagen.'],
+  ['Kan ik iets laten aanpassen?', 'Ja. Op de proef kun je aangeven wat anders moet, bijvoorbeeld een kapsel of een detail aan de kleding. We passen het aan tot je tevreden bent.'],
+  ['Van welk materiaal is het gemaakt?', 'De tekening wordt 3D-geprint in stevig PLA, een kunststof op basis van plantaardige grondstoffen. Het voetje heeft een gleuf waarin de tekening precies vast staat.'],
+  ['Kan ik een overleden dierbare of huisdier laten tekenen?', 'Zeker. Veel mensen maken zo een blijvende herinnering. Stuur een foto die jullie dierbaar is, dan gaan we er met zorg mee aan de slag.'],
+  ['Hoe kan ik betalen?', 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'],
+];
+$('faq').innerHTML = faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+function total() {
+  const s = sizes.find(x => x.id === st.size), f = formats.find(x => x.id === st.format);
+  const sub = s.price + f.extra + (st.gift ? gift : 0);
+  const sh = sub >= freeFrom ? 0 : ship;
+  return { s, f, sub, sh, tot: sub + sh };
+}
+
+function render() {
+  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total();
+  $('title').textContent = k.title;
+  $('price').innerHTML = `${eur(t.s.price + t.f.extra)} <small>incl. btw</small>`;
+  $('colorName').textContent = c.name;
+  const img = $('pvImg');
+  if (!img.src.endsWith(`img/${c.id}.webp`)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = `img/${c.id}.webp`; }
+  img.alt = `Voorbeeld van een portret in ${c.name.toLowerCase()}`;
+  document.querySelectorAll('#thumbs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
+  $('pvText').textContent = $('txt').value.trim();
+  $('count').textContent = `${$('txt').value.length}/24`;
+  $('sum').innerHTML =
+    `<div class="row"><span>${k.title}, ${t.s.name}</span><span>${eur(t.s.price)}</span></div>` +
+    (t.f.extra ? `<div class="row"><span>Groot formaat</span><span>${eur(t.f.extra)}</span></div>` : '') +
+    (st.gift ? `<div class="row"><span>Cadeauverpakking</span><span>${eur(gift)}</span></div>` : '') +
+    `<div class="row"><span>Verzending</span><span>${t.sh ? eur(t.sh) : 'gratis'}</span></div>` +
+    `<div class="row total"><span>Totaal</span><span>${eur(t.tot)}</span></div>`;
+}
+
+$('form').addEventListener('change', e => {
+  const n = e.target.name;
+  if (n && n in st) {
+    st[n] = e.target.value;
+    if (n === 'kind') {
+      const k = kinds.find(x => x.id === st.kind);
+      $('txt').value = k.text;
+      if (st.kind === 'dier' && st.size !== 's') { st.size = 's'; $('size').querySelector('[value=s]').checked = true; }
+      if (st.kind === 'stel') { st.size = 's'; $('size').querySelector('[value=s]').checked = true; }
+    }
+  }
+  if (e.target.id === 'gift') st.gift = e.target.checked;
+  render();
+});
+$('txt').addEventListener('input', render);
+$('thumbs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.color = b.dataset.c; $('color').querySelector(`[value=${st.color}]`).checked = true; render();
+});
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  st.file = f.name;
+  $('fileName').textContent = f.name;
+  const url = URL.createObjectURL(f);
+  $('ph').style.backgroundImage = `url(${url})`; $('ph').innerHTML = '';
+});
+document.querySelectorAll('[data-kind]').forEach(a => a.addEventListener('click', () => {
+  st.kind = a.dataset.kind; $('kind').querySelector(`[value=${st.kind}]`).checked = true;
+  $('txt').value = kinds.find(x => x.id === st.kind).text; st.size = 's'; $('size').querySelector('[value=s]').checked = true; render();
+}));
+
+const dlg = $('dlg');
+function checkout() {
+  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total();
+  $('dlgBody').innerHTML = `
+    <h3>Jouw bestelling</h3>
+    <p class="note" style="margin:0 0 14px">${k.title} · ${t.s.name} · ${c.name} · ${t.f.name}${$('txt').value.trim() ? ` · “${$('txt').value.trim().replace(/[<>&"]/g, '')}”` : ''}</p>
+    <div class="row total" style="margin:0"><span>Totaal</span><span>${eur(t.tot)}</span></div>
+    <form id="co" novalidate>
+      <label for="nm">Naam</label><input class="field" id="nm" autocomplete="name" required>
+      <label for="em">E-mailadres <span style="font-weight:400;color:var(--muted)">voor de digitale proef</span></label><input class="field" id="em" type="email" autocomplete="email" required>
+      <div class="two"><div><label for="pc">Postcode</label><input class="field" id="pc" autocomplete="postal-code"></div><div><label for="hn">Huisnummer</label><input class="field" id="hn"></div></div>
+      <div class="mollie">Na deze stap ga je naar de beveiligde betaalpagina van Mollie om te betalen met iDEAL, Bancontact of creditcard. In deze voorbeeldwebsite is betalen nog niet gekoppeld.</div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit">Naar betalen</button></div>
+    </form>`;
+  dlg.showModal();
+  $('cancel').onclick = () => dlg.close();
+  $('co').onsubmit = ev => {
+    ev.preventDefault();
+    if (!$('nm').value.trim() || !/^\S+@\S+\.\S+$/.test($('em').value)) { $('em').focus(); $('em').style.borderColor = '#b4442f'; return; }
+    $('dlgBody').innerHTML = `<div class="done"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><h3>Zo ziet de volgende stap eruit</h3><p class="lead" style="margin:10px auto 20px">In de echte webshop ga je nu naar Mollie om te betalen. Daarna krijg je een bevestiging per e-mail en binnen 1 à 2 werkdagen jullie digitale proef.</p><button class="btn" id="ok">Sluiten</button></div>`;
+    $('ok').onclick = () => dlg.close();
+  };
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); checkout(); });
+
+render();
+}
+</script>
+</body>
+</html>
