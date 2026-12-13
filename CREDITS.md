@@ -1,5 +1,4 @@
-# Bronnen en licenties
+# Bronnen
 
-- Live voorbeeld: U²-Net (u2netp) van Xuebin Qin e.a., Apache-2.0. Modelbestand via het rembg-project.
-- onnxruntime-web 1.20.1 van Microsoft, MIT-licentie.
-- Achtergrond van het live voorbeeld: bewerkte versie van eigen voorbeeldfoto (naturel).
+- Alle foto's en lijntekeningen zijn eigen beeld van Foto in Vorm, gebruikt met toestemming van de families.
+- Lettertypes: Manrope en Newsreader (Google Fonts, SIL Open Font License).
