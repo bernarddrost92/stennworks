@@ -13,6 +13,7 @@ export const POST = handle(async req => {
     size: pick(c.size, CATALOG.sizes, 'grootte'),
     color: pick(c.color, CATALOG.colors, 'kleur'),
     format: pick(c.format, CATALOG.formats, 'uitvoering'),
+    moment: c.moment in CATALOG.moments ? c.moment : '',
     text: clean(c.text, 24),
     gift: !!c.gift, giftMsg: clean(c.giftMsg, 300),
     note: clean(c.note, 1000),

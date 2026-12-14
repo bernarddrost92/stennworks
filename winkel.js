@@ -12,12 +12,15 @@ const colors = [
   { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', img: 'zwart', extra: true },
   { id: 'wit', name: 'Wit', hex: '#f6f4f0', img: null, extra: true },
 ];
-const kinds = [
-  { id: 'gezin', name: 'Gezin', title: 'Gezinsportret', text: 'Liefste oma' },
-  { id: 'stel', name: 'Stel', title: 'Portret van jullie tweeën', text: 'Voor altijd' },
-  { id: 'dier', name: 'Huisdier', title: 'Huisdierportret', text: 'Max' },
-  { id: 'zwanger', name: 'Zwangerschap', title: 'Zwangerschapsportret', text: 'Welkom kleintje' },
-  { id: 'eigen', name: 'Eigen idee', title: 'Portret naar wens', text: 'Familie de Vries' },
+const PRODUCT = 'Lijnportret op maat';
+// Gelegenheden: vullen alvast een tekst voor het voetje in
+const moments = [
+  { id: 'geboorte', name: 'Geboorte', text: 'Welkom kleintje', sub: 'of in verwachting', icon: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>' },
+  { id: 'trouwdag', name: 'Trouwdag', text: 'Voor altijd', sub: 'of jubileum', icon: '<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10 5l2-2 2 2"/>' },
+  { id: 'huis', name: 'Nieuw huis', text: 'Ons eerste huis', sub: 'een warm welkom', icon: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
+  { id: 'ouders', name: 'Moeder- of Vaderdag', text: 'Liefste mama', sub: 'van de kinderen', icon: '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 21v-3a5 5 0 0 1 10 0v3M14 21v-2a3 3 0 0 1 6 0v2"/>' },
+  { id: 'opaoma', name: 'Voor opa en oma', text: 'Liefste opa en oma', sub: 'met alle kleinkinderen', icon: '<circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 21v-2a6 6 0 0 1 12 0M10 21v-2a6 6 0 0 1 12 0"/>' },
+  { id: 'herinnering', name: 'In herinnering', text: 'Altijd bij ons', sub: 'mens of dier', icon: '<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z"/>' },
 ];
 // Prijs = klein (voetje 15 cm). Groot (22 cm) is € 5 meer. 7–8 personen alleen groot.
 const sizes = [
@@ -31,13 +34,14 @@ const formats = [
   { id: 'm40', name: 'Aan de muur', note: 'ca. 40 cm hoog', extra: 25, wall: true },
   { id: 'm60', name: 'Aan de muur, groot', note: 'ca. 60 cm hoog', extra: 50, wall: true },
 ];
-const themes = {
-  familie: { kind: 'gezin', size: 's', foto: 'pairB-foto', portret: 'pairB-portret', alt: 'een gezin' },
-  huisdier: { kind: 'dier', size: 's', foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond' },
-  zwanger: { kind: 'zwanger', size: 's', format: 'm40', still: 'zwanger', alt: 'een zwangere vrouw, als muurdecoratie' },
-};
+// Voorbeelden in het schuifje bovenaan (eerste = gezin; wordt jullie eigen gezinsfoto)
+const examples = [
+  { foto: 'pairB-foto', portret: 'pairB-portret', alt: 'een gezin van vier', cap: 'Gezin van vier' },
+  { foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond', cap: 'Met de hond erbij' },
+  { still: 'zwanger', alt: 'een zwangere vrouw, als muurdecoratie', cap: 'In verwachting · aan de muur' },
+];
 const ship = 4.95, gift = 3.95, freeFrom = 60;
-const st = { kind: 'gezin', size: 's', color: 'eiken', format: 'v15', gift: false, files: [] };
+const st = { moment: '', size: 's', color: 'eiken', format: 'v15', gift: false, files: [] };
 const fromPrice = s => s.price + (s.onlyLarge ? formats[1].extra : 0);
 
 // ---------- capaciteit (live) ----------
@@ -66,7 +70,13 @@ $('extraSw').innerHTML = colors.filter(c => c.extra).map(c => `<button type="but
 // ---------- formulier ----------
 const chip = (group, o, label, sub) =>
   `<label><input type="radio" name="${group}" value="${o.id}" ${st[group] === o.id ? 'checked' : ''}><span>${label}${sub ? `<em>${sub}</em>` : ''}</span></label>`;
-$('kind').innerHTML = kinds.map(k => chip('kind', k, k.name)).join('');
+$('moms').innerHTML = moments.map(m => `<button type="button" class="mom" data-m="${m.id}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg><span><b>${m.name}</b><span>${m.sub} · “${m.text}”</span></span></button>`).join('');
+$('moms').querySelectorAll('.mom').forEach(b => b.addEventListener('click', () => {
+  const m = moments.find(x => x.id === b.dataset.m);
+  st.moment = m.id; $('txt').value = m.text; render();
+  $('d3').open = true;
+  document.getElementById('ontwerp').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}));
 $('size').innerHTML = sizes.map(s => chip('size', s, s.name, (s.onlyLarge ? 'alleen groot · ' : 'vanaf ') + eur(fromPrice(s)))).join('');
 $('color').innerHTML = colors.map(c => chip('color', c, `<i style="background:${c.hex}"></i>${c.name}`)).join('');
 $('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
@@ -100,12 +110,12 @@ function total() {
 }
 
 function render() {
-  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total();
+  const c = colors.find(x => x.id === st.color), t = total();
   $('format').querySelector('[value=v15]').disabled = !!t.s.onlyLarge;
-  $('title').textContent = k.title;
+  $('title').textContent = PRODUCT;
   $('price').innerHTML = `${eur(t.s.price + t.f.extra)} <small>incl. btw</small>`;
   $('colorName').textContent = c.name;
-  $('v1').textContent = `${k.name} · ${t.s.name}`;
+  $('v1').textContent = t.s.name;
   $('v2').textContent = `${c.name} · ${t.f.wall ? 'muur' : t.f.id === 'v22' ? 'groot' : 'klein'}`;
   const tx = $('txt').value.trim();
   $('v3').textContent = st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''}` : tx ? '“' + tx + '”' : '';
@@ -114,14 +124,13 @@ function render() {
   $('giftMsg').hidden = !st.gift;
   document.querySelectorAll('.wood,.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
   let src = `img/${c.img || 'naturel'}.webp`, note = 'Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.';
-  if (t.f.wall || st.kind === 'zwanger') { src = 'img/zwanger.webp'; note = 'Voorbeeld van een muurdecoratie. Jullie eigen tekening maken we van jullie foto.'; }
-  else if (st.kind === 'dier') { src = 'img/hond.webp'; note = 'Voorbeeld van een huisdierportret in teak.'; }
+  if (t.f.wall) { src = 'img/zwanger.webp'; note = 'Voorbeeld van een muurdecoratie. Jullie eigen tekening maken we van jullie foto.'; }
   else if (!c.img) note = `Voorbeeld in eiken; een foto in ${c.name.toLowerCase()} volgt.`;
   const img = $('pvImg');
   if (!img.src.endsWith(src)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = src; }
   $('pvNote').textContent = note;
   $('sum').innerHTML =
-    `<div class="row"><span>${k.title}, ${t.s.name}</span><span>${eur(t.s.price)}</span></div>` +
+    `<div class="row"><span>${PRODUCT}, ${t.s.name}</span><span>${eur(t.s.price)}</span></div>` +
     (t.f.extra ? `<div class="row"><span>${t.f.name}</span><span>${eur(t.f.extra)}</span></div>` : '') +
     (st.gift ? `<div class="row"><span>Cadeauverpakking</span><span>${eur(gift)}</span></div>` : '') +
     `<div class="row"><span>Verzending</span><span>${t.sh ? eur(t.sh) : 'gratis'}</span></div>` +
@@ -136,11 +145,6 @@ $('form').addEventListener('change', e => {
   const n = e.target.name;
   if (n && n in st) {
     st[n] = e.target.value;
-    if (n === 'kind') {
-      $('txt').value = kinds.find(x => x.id === st.kind).text;
-      if (['stel', 'dier', 'zwanger'].includes(st.kind)) { st.size = 's'; check('size', 's'); }
-      if (st.kind === 'zwanger' && !formats.find(f => f.id === st.format).wall) { st.format = 'm40'; check('format', 'm40'); }
-    }
     fixFormat();
   }
   if (e.target.id === 'gift') st.gift = e.target.checked;
@@ -190,22 +194,24 @@ ba.addEventListener('keydown', e => {
   if (e.key === 'Home') { setP(0); e.preventDefault(); }
   if (e.key === 'End') { setP(100); e.preventDefault(); }
 });
-function setTheme(t) {
-  const d = themes[t];
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
-  const still = !!d.still;
+let ex = 0;
+$('exDots').innerHTML = examples.map((e, i) => `<button type="button" aria-label="Voorbeeld ${i + 1}: ${e.cap}"></button>`).join('');
+function showExample(i) {
+  ex = (i + examples.length) % examples.length;
+  const d = examples[ex], still = !!d.still;
   ba.classList.toggle('static', still);
   ba.querySelectorAll('.lb,.bar,.knob').forEach(el => (el.hidden = still));
   $('baHint').hidden = still;
+  ba.tabIndex = still ? -1 : 0;
   if (still) { $('baFoto').src = `img/${d.still}.webp`; $('baFoto').alt = `Lijnportret van ${d.alt}`; ba.style.setProperty('--p', '100%'); }
   else { $('baFoto').src = `img/${d.foto}.webp`; $('baPortret').src = `img/${d.portret}.webp`; $('baFoto').alt = `Originele foto van ${d.alt}`; $('baPortret').alt = `Lijnportret van ${d.alt}`; setP(50); }
-  st.kind = d.kind; check('kind', d.kind); $('txt').value = kinds.find(x => x.id === d.kind).text;
-  st.size = d.size; check('size', d.size);
-  if (d.format) { st.format = d.format; check('format', d.format); }
-  else if (formats.find(f => f.id === st.format).wall) { st.format = 'v15'; check('format', 'v15'); }
-  render();
+  $('exCap').textContent = d.cap;
+  $('exDots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === ex));
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+$('exPrev').onclick = () => showExample(ex - 1);
+$('exNext').onclick = () => showExample(ex + 1);
+$('exDots').querySelectorAll('button').forEach((b, k) => (b.onclick = () => showExample(k)));
+showExample(0);
 
 // ---------- uitklappen ----------
 document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => {
@@ -243,10 +249,10 @@ const dlg = $('dlg');
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (cap.paused) return;
-  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total(), tx = $('txt').value.trim();
+  const c = colors.find(x => x.id === st.color), t = total(), tx = $('txt').value.trim();
   $('dlgBody').innerHTML = `
     <h3>Jouw bestelling</h3>
-    <p class="note" style="margin:0 0 12px">${esc(k.title)} · ${t.s.name} · ${c.name} · ${t.f.name}${tx ? ` · “${esc(tx)}”` : ''} · ${st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''}` : 'foto stuur je later'}</p>
+    <p class="note" style="margin:0 0 12px">${PRODUCT} · ${t.s.name} · ${c.name} · ${t.f.name}${tx ? ` · “${esc(tx)}”` : ''} · ${st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''}` : 'foto stuur je later'}</p>
     <div class="row total" style="margin:0"><span>Totaal</span><span>${eur(t.tot)}</span></div>
     ${cap.test ? '<p class="full-note">De webshop is nog in de testfase: je bestelling loopt helemaal door, maar betalen wordt alleen nagebootst.</p>' : ''}
     ${cap.full ? `<p class="full-note">Deze week is vol: we maken je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>` : ''}
@@ -273,7 +279,7 @@ $('form').addEventListener('submit', e => {
       btn.textContent = 'Bestelling opslaan…';
       const o = await post('/api/bestelling', {
         website: $('hp').value, agree: $('agree').checked,
-        config: { kind: st.kind, size: st.size, color: st.color, format: st.format, text: tx, gift: st.gift, giftMsg: $('giftMsg').value, note: $('note').value },
+        config: { kind: 'portret', moment: st.moment, size: st.size, color: st.color, format: st.format, text: tx, gift: st.gift, giftMsg: $('giftMsg').value, note: $('note').value },
         customer: { name: $('nm').value, email: $('em').value, phone: $('tel').value, postcode: $('pc').value, house: $('hn').value, street: $('sr').value, city: $('pl').value },
       });
       for (let i = 0; i < st.files.length; i++) {

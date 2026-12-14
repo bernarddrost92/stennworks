@@ -221,7 +221,7 @@ function draw() {
     <div class="cols">
       <div><h3>Portret</h3><dl>
         <dt>Soort</dt><dd>${esc(data.catalog.kinds[c.kind])} · ${esc(data.catalog.sizes[c.size]?.[0])}</dd><dt>Kleur</dt><dd>${esc(data.catalog.colors[c.color])}</dd><dt>Uitvoering</dt><dd>${esc(data.catalog.formats[c.format]?.[0])}</dd>
-        <dt>Voetje</dt><dd>${c.text ? '“' + esc(c.text) + '”' : '–'}</dd>
+        <dt>Voetje</dt><dd>${c.text ? '“' + esc(c.text) + '”' : '–'}</dd>${c.moment ? `<dt>Moment</dt><dd>${esc(data.catalog.moments?.[c.moment] || c.moment)}</dd>` : ''}
         ${c.note ? `<dt>Wensen</dt><dd>${esc(c.note)}</dd>` : ''}
         <dt>Cadeau</dt><dd>${c.gift ? 'ja' + (c.giftMsg ? ' · kaartje: “' + esc(c.giftMsg) + '”' : '') : 'nee'}</dd>
         <dt>Bedrag</dt><dd>${eur(o.price.total)} ${o.payment?.method ? '· ' + esc(o.payment.method) : ''}</dd>
