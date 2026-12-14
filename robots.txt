@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /beheer
+Disallow: /bestelling
+Disallow: /api/

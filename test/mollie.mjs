@@ -1,0 +1,15 @@
+const B = 'http://localhost:3302', M = 'http://localhost:3401';
+const post = (p, d) => fetch(B + '/api/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) }).then(r => r.json());
+const o = await post('bestelling', { agree: true, config: { kind: 'gezin', size: 'l', color: 'eiken', format: 'v15' }, customer: { name: 'Mol Test', email: 'mol@test.nl', street: 'X', house: '1', postcode: '1234AB', city: 'Y' } });
+const p = await post('betalen', { id: o.id, t: o.token });
+console.log('checkout url:', p.url);
+let v = await fetch(`${B}/api/bestelling?id=${o.id}&t=${o.token}`).then(r => r.json());
+console.log('voor betalen:', v.status, v.price.total);
+const pid = p.url.split('/').pop();
+await fetch(M + '/_pay/' + pid);
+const wh = await fetch(B + '/api/mollie-webhook', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'id=' + pid });
+console.log('webhook:', wh.status, await wh.text());
+v = await fetch(`${B}/api/bestelling?id=${o.id}&t=${o.token}`).then(r => r.json());
+console.log('na webhook:', v.status, v.paymentStatus, v.slotWeek, v.demo);
+const bad = await fetch(B + '/api/mollie-webhook', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'id=tr_bestaatniet' });
+console.log('onbekende betaling:', bad.status);

@@ -150,6 +150,8 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
 .woods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px;max-width:900px}
 .wood{position:relative;border:0;padding:0;background:var(--bg);border-radius:18px;overflow:hidden;text-align:left;cursor:pointer;font:inherit;color:inherit;box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s}
 .wood img{aspect-ratio:4/3.4;object-fit:cover;object-position:center 40%;width:100%}
+.wood .soon{aspect-ratio:4/3.4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#efe7dc,#e6dccd);color:var(--muted);font-size:14px;font-weight:600}
+.wood .soon i{width:54px;height:54px;border-radius:50%;background:var(--c);box-shadow:inset 0 -6px 12px #0003}
 .wood div{padding:14px 16px 16px}
 .wood h3{font-size:24px;display:flex;align-items:center;gap:10px}
 .wood h3 i{width:16px;height:16px;border-radius:50%;border:1px solid #0000002a;flex:none}
@@ -272,6 +274,11 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
 .buy{width:100%;margin-top:16px;min-height:54px;font-size:16px}
 .pay{display:flex;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .pay span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:#fff}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thumbs:empty{display:none}
+.thumbs span{position:relative;width:62px;height:62px;border-radius:10px;background:var(--sand) center/cover}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.err{color:#a3392a;font-size:14px;margin:10px 0 0}
+.chips input:disabled+span{opacity:.4;cursor:not-allowed}
 .full-note{font-size:14px;margin:10px 0 0;color:var(--acc2);background:var(--warm);border-radius:12px;padding:10px 12px}
 @media(max-width:880px){
   .cfg{grid-template-columns:1fr}
@@ -312,18 +319,22 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
           <summary><span class="n">3</span>Tekst en foto<span class="v" id="v3"></span></summary>
           <div class="grp"><p><label for="txt">Tekst op het voetje</label><span id="count"></span></p>
             <input class="field" id="txt" maxlength="24" value="Liefste oma" placeholder="Bijvoorbeeld: Familie de Vries · 2026"></div>
+          <div class="grp"><p><label for="note">Wensen of uitleg</label><span>optioneel</span></p>
+            <textarea class="field" id="note" maxlength="1000" rows="2" placeholder="Bijvoorbeeld: opa staat op een andere foto, graag naast oma"></textarea></div>
           <div class="grp" id="upload"><p>Jullie foto</p>
             <label class="drop" for="file" id="drop">
               <span class="ph" id="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
-              <span><b id="fileName">Kies of sleep een foto</b><span>Iedereen goed in beeld, liefst van voren. Mailen kan ook later.</span></span>
+              <span><b id="fileName">Kies of sleep je foto’s</b><span>Iedereen goed in beeld, liefst van voren. Meerdere foto’s mag. Later sturen kan ook.</span></span>
             </label>
-            <input type="file" id="file" accept="image/*" hidden>
+            <input type="file" id="file" accept="image/*" multiple hidden>
+            <div class="thumbs" id="thumbs"></div>
           </div>
         </details>
 
         <details open id="d4">
           <summary><span class="n">4</span>Extra<span class="v" id="v4"></span></summary>
-          <div class="grp"><label class="check"><input type="checkbox" id="gift"><span>Cadeauverpakking met kaartje <em>+ € 3,95 · met jouw persoonlijke boodschap</em></span></label></div>
+          <div class="grp"><label class="check"><input type="checkbox" id="gift"><span>Cadeauverpakking met kaartje <em>+ € 3,95 · met jouw persoonlijke boodschap</em></span></label>
+            <textarea class="field" id="giftMsg" maxlength="300" rows="2" placeholder="Tekst op het kaartje" hidden style="margin-top:8px"></textarea></div>
         </details>
 
         <div class="sum" id="sum"></div>
@@ -392,7 +403,8 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
             <label for="cMail">E-mailadres</label><input class="field" id="cMail" type="email" autocomplete="email">
             <label for="cMsg">Je bericht</label><textarea class="field" id="cMsg" placeholder="Bijvoorbeeld: kan het portret ook in donkergroen?"></textarea>
             <button class="btn" type="submit" style="justify-self:start;margin-top:6px">Verstuur bericht</button>
-            <p class="note" id="cOk" hidden>Dank je! In deze voorbeeldwebsite wordt het bericht nog niet verstuurd. In de echte webshop komt het direct bij ons binnen.</p>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" id="cHp">
+            <p class="note" id="cOk" role="status" hidden></p>
           </form>
         </div>
       </details>
@@ -416,8 +428,8 @@ footer .base{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;
       <p style="margin-top:12px;max-width:38ch">3D-geprinte lijnportretten van jullie eigen foto, op een voetje of aan de muur.</p>
     </div>
     <div><h4>Winkel</h4><ul><li><a href="#ontwerp">Stel je portret samen</a></li><li><a href="#kleuren">Kleuren</a></li><li><a href="#werkwijze">Werkwijze</a></li></ul></div>
-    <div><h4>Service</h4><ul><li><a href="#meer" data-open="faq">Veelgestelde vragen</a></li><li><a href="#meer" data-open="contact">Contact</a></li><li>Voorwaarden en privacy (volgt)</li></ul></div>
-    <div class="base"><span>© 2026 Foto in Vorm · fotoinvorm.nl · KvK-nummer volgt</span><span>Voorbeeldwebsite · prijzen voorlopig</span></div>
+    <div><h4>Service</h4><ul><li><a href="#meer" data-open="faq">Veelgestelde vragen</a></li><li><a href="#meer" data-open="contact">Contact</a></li><li><a href="/voorwaarden">Voorwaarden</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
+    <div class="base"><span>© 2026 Foto in Vorm · fotoinvorm.nl · KvK-nummer volgt</span><span><a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></span></div>
   </div>
 </footer>
 
@@ -444,229 +456,6 @@ dialog::backdrop{background:#1d1b1866}
 <div class="mbar" id="mbar"><a class="btn ghost" href="#upload">Probeer met eigen foto</a><a class="btn" href="#ontwerp">Bestellen</a></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
-<script>
-{
-const $ = id => document.getElementById(id);
-const eur = n => '€ ' + n.toFixed(2).replace('.', ',');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// Capaciteit: pas deze twee getallen aan (in de echte webshop telt dit automatisch)
-const CAP = { perWeek: 10, besteld: 7 };
-
-const colors = [
-  { id: 'eiken', name: 'Eiken', hex: '#d6b88f', img: 'naturel', text: 'Licht en natuurlijk, past overal.' },
-  { id: 'teak', name: 'Teak', hex: '#b4916f', img: 'taupe', text: 'Warm en rustig, zacht van tint.' },
-  { id: 'kersen', name: 'Kersen', hex: '#b5603a', img: 'hond', text: 'Warm roodbruin en vrolijk.' },
-  { id: 'walnoot', name: 'Walnoot', hex: '#6b4630', img: 'gezin-walnoot', text: 'Diep bruin, chic en tijdloos.' },
-  { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', img: 'zwart', extra: true },
-  { id: 'wit', name: 'Wit', hex: '#f6f4f0', img: 'naturel', extra: true },
-];
-const kinds = [
-  { id: 'gezin', name: 'Gezin', title: 'Gezinsportret', text: 'Liefste oma' },
-  { id: 'stel', name: 'Stel', title: 'Portret van jullie tweeën', text: 'Voor altijd' },
-  { id: 'dier', name: 'Huisdier', title: 'Huisdierportret', text: 'Max' },
-  { id: 'zwanger', name: 'Zwangerschap', title: 'Zwangerschapsportret', text: 'Welkom kleintje' },
-  { id: 'eigen', name: 'Eigen idee', title: 'Portret naar wens', text: 'Familie de Vries' },
-];
-const sizes = [
-  { id: 's', name: '1–2 figuren', price: 39.95 },
-  { id: 'm', name: '3–4 figuren', price: 44.95 },
-  { id: 'l', name: '5–6 figuren', price: 54.95 },
-  { id: 'xl', name: '7–8 figuren', price: 64.95 },
-];
-const formats = [
-  { id: 'v15', name: 'Op een voetje', note: 'ca. 15 cm hoog', extra: 0 },
-  { id: 'v22', name: 'Op een voetje, groot', note: 'ca. 22 cm hoog', extra: 15 },
-  { id: 'm40', name: 'Aan de muur', note: 'ca. 40 cm hoog', extra: 25, wall: true },
-  { id: 'm60', name: 'Aan de muur, groot', note: 'ca. 60 cm hoog', extra: 50, wall: true },
-];
-const themes = {
-  familie: { kind: 'gezin', size: 'm', h1: 'Jullie mooiste foto, <i>in vorm</i> gebracht.', foto: 'pairB-foto', portret: 'pairB-portret', alt: 'een gezin' },
-  huisdier: { kind: 'dier', size: 's', h1: 'Je trouwe viervoeter, <i>in vorm</i> gebracht.', foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond' },
-  zwanger: { kind: 'zwanger', size: 's', format: 'm40', h1: 'Jullie mooiste moment, <i>in vorm</i> gebracht.', still: 'zwanger', alt: 'een zwangere vrouw, als muurdecoratie' },
-};
-const ship = 4.95, gift = 3.95, freeFrom = 60;
-const st = { kind: 'gezin', size: 'm', color: 'eiken', format: 'v15', gift: false, file: null };
-
-// ---------- capaciteit ----------
-const free = Math.max(0, CAP.perWeek - CAP.besteld);
-const capHtml = `<span class="dots" aria-hidden="true">${Array.from({ length: CAP.perWeek }, (_, i) => `<i class="${i < CAP.besteld ? 'on' : ''}"></i>`).join('')}</span>` +
-  (free ? `<span>Nog <b>${free} van ${CAP.perWeek}</b> plekken deze week</span>` : `<span>Deze week vol · <b>reserveer voor volgende week</b></span>`);
-$('capTop').innerHTML = capHtml; $('capForm').innerHTML = capHtml;
-if (!free) { $('buy').textContent = 'Reserveer voor volgende week'; $('buy').insertAdjacentHTML('beforebegin', '<p class="full-note">Deze week zijn alle plekken bezet. Bestel je nu, dan maken we je portret volgende week.</p>'); }
-
-// ---------- kleuren ----------
-$('woods').innerHTML = colors.filter(c => !c.extra).map(c =>
-  `<button type="button" class="wood" data-c="${c.id}" aria-pressed="false"><img src="img/${c.img}-s.webp" alt="Lijnportret in ${c.name.toLowerCase()} op een voetje in dezelfde tint" loading="lazy"><span class="sel">Gekozen</span><div><h3><i style="background:${c.hex}"></i>${c.name}</h3><p>${c.text}</p></div></button>`).join('');
-$('extraSw').innerHTML = colors.filter(c => c.extra).map(c => `<button type="button" class="sw" data-c="${c.id}" aria-pressed="false"><i style="background:${c.hex}"></i>${c.name}</button>`).join('');
-
-// ---------- formulier ----------
-const chip = (group, o, label, sub) =>
-  `<label><input type="radio" name="${group}" value="${o.id}" ${st[group] === o.id ? 'checked' : ''}><span>${label}${sub ? `<em>${sub}</em>` : ''}</span></label>`;
-$('kind').innerHTML = kinds.map(k => chip('kind', k, k.name)).join('');
-$('size').innerHTML = sizes.map(s => chip('size', s, s.name, eur(s.price))).join('');
-$('color').innerHTML = colors.map(c => chip('color', c, `<i style="background:${c.hex}"></i>${c.name}`)).join('');
-$('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
-const check = (g, v) => { const el = $(g).querySelector(`[value="${v}"]`); if (el) el.checked = true; };
-
-$('prices').innerHTML = sizes.map(s => `<div><span>${s.name}</span><b>${eur(s.price)}</b></div>`).join('') +
-  formats.filter(f => f.extra).map(f => `<div><span>${f.name} (${f.note})</span><b>+ ${eur(f.extra)}</b></div>`).join('');
-$('priceNote').textContent = `Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}, gratis vanaf ${eur(freeFrom)}. Alle prijzen incl. btw.`;
-
-const faq = [
-  ['Wat voor foto heb ik nodig?', 'Een scherpe foto waarop iedereen goed te zien is, het liefst van voren en niet te donker. Staan jullie op verschillende foto’s? Stuur ze allemaal mee, dan zetten we jullie samen op één portret.'],
-  ['Hoe lang duurt het?', 'Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. Na jouw akkoord versturen we het portret binnen 7 werkdagen.'],
-  ['Waarom maar 10 bestellingen per week?', 'We maken elk portret met zorg. Zo houden we de kwaliteit hoog en de levertijd kort. Is een week vol, dan kun je reserveren voor de week erna.'],
-  ['Kan ik iets laten aanpassen?', 'Ja. Op de proef geef je aan wat anders moet, bijvoorbeeld een kapsel of een detail aan de kleding. We printen pas als jij akkoord bent.'],
-  ['Wat is het verschil tussen een voetje en aan de muur?', 'Op een voetje zet je het portret in de vensterbank of op de kast. Aan de muur hang je het op als lijntekening, in een groter formaat.'],
-  ['Kan ik een overleden dierbare of huisdier laten maken?', 'Zeker. Veel mensen maken zo een blijvende herinnering. Stuur een foto die jullie dierbaar is, dan gaan we er met zorg mee aan de slag.'],
-  ['Kan ik het terugsturen?', 'Omdat elk portret speciaal voor jou wordt gemaakt, kan het niet worden geruild of teruggestuurd. Daarom keur je altijd eerst de proef goed.'],
-  ['Hoe kan ik betalen?', 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'],
-];
-$('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-
-function total() {
-  const s = sizes.find(x => x.id === st.size), f = formats.find(x => x.id === st.format);
-  const sub = s.price + f.extra + (st.gift ? gift : 0), sh = sub >= freeFrom ? 0 : ship;
-  return { s, f, sub, sh, tot: sub + sh };
-}
-
-function render() {
-  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total();
-  $('title').textContent = k.title;
-  $('price').innerHTML = `${eur(t.s.price + t.f.extra)} <small>incl. btw</small>`;
-  $('colorName').textContent = c.name;
-  $('v1').textContent = `${k.name} · ${t.s.name}`;
-  $('v2').textContent = `${c.name} · ${t.f.wall ? 'muur' : 'voetje'}`;
-  const tx = $('txt').value.trim();
-  $('v3').textContent = st.file ? 'foto toegevoegd' : tx ? '“' + tx + '”' : '';
-  $('v4').textContent = st.gift ? 'cadeauverpakking' : '';
-  $('count').textContent = `${$('txt').value.length}/24`;
-  document.querySelectorAll('.wood,.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
-  let src = `img/${c.img}.webp`, note = 'Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.';
-  if (t.f.wall || st.kind === 'zwanger') { src = 'img/zwanger.webp'; note = 'Voorbeeld van een muurdecoratie. Jullie eigen tekening maken we van jullie foto.'; }
-  else if (st.kind === 'dier') { src = 'img/hond.webp'; note = 'Voorbeeld van een huisdierportret in kersen.'; }
-  else if (c.id === 'wit') note = 'Voorbeeld in eiken; een foto in wit volgt.';
-  const img = $('pvImg');
-  if (!img.src.endsWith(src)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = src; }
-  $('pvNote').textContent = note;
-  $('sum').innerHTML =
-    `<div class="row"><span>${k.title}, ${t.s.name}</span><span>${eur(t.s.price)}</span></div>` +
-    (t.f.extra ? `<div class="row"><span>${t.f.name}</span><span>${eur(t.f.extra)}</span></div>` : '') +
-    (st.gift ? `<div class="row"><span>Cadeauverpakking</span><span>${eur(gift)}</span></div>` : '') +
-    `<div class="row"><span>Verzending</span><span>${t.sh ? eur(t.sh) : 'gratis'}</span></div>` +
-    `<div class="row total"><span>Totaal</span><span>${eur(t.tot)}</span></div>`;
-}
-
-$('form').addEventListener('change', e => {
-  const n = e.target.name;
-  if (n && n in st) {
-    st[n] = e.target.value;
-    if (n === 'kind') {
-      $('txt').value = kinds.find(x => x.id === st.kind).text;
-      if (['stel', 'dier', 'zwanger'].includes(st.kind)) { st.size = 's'; check('size', 's'); }
-      if (st.kind === 'zwanger' && !formats.find(f => f.id === st.format).wall) { st.format = 'm40'; check('format', 'm40'); }
-    }
-  }
-  if (e.target.id === 'gift') st.gift = e.target.checked;
-  render();
-});
-$('txt').addEventListener('input', render);
-
-function pickColor(id) { st.color = id; check('color', id); render(); }
-document.querySelectorAll('.wood,.sw').forEach(b => b.addEventListener('click', () => pickColor(b.dataset.c)));
-
-function setFile(f) {
-  if (!f || !f.type.startsWith('image/')) return;
-  st.file = f.name; $('fileName').textContent = f.name;
-  $('ph').style.backgroundImage = `url(${URL.createObjectURL(f)})`; $('ph').innerHTML = '';
-  render();
-}
-$('file').addEventListener('change', e => setFile(e.target.files[0]));
-const drop = $('drop');
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
-
-// ---------- voor/na-schuifbalk ----------
-const ba = $('ba'), rng = $('baRange');
-function setP(p) { p = Math.max(0, Math.min(100, p)); ba.style.setProperty('--p', p + '%'); rng.value = Math.round(p); }
-let drag = false;
-const at = e => { const r = ba.getBoundingClientRect(); setP(((e.clientX - r.left) / r.width) * 100); };
-ba.addEventListener('pointerdown', e => { if (ba.classList.contains('static')) return; drag = true; ba.setPointerCapture(e.pointerId); at(e); });
-ba.addEventListener('pointermove', e => { if (drag) at(e); });
-ba.addEventListener('pointerup', () => (drag = false));
-ba.addEventListener('pointercancel', () => (drag = false));
-rng.addEventListener('input', () => setP(+rng.value));
-ba.tabIndex = 0;
-ba.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') { setP(+rng.value - 5); e.preventDefault(); }
-  if (e.key === 'ArrowRight') { setP(+rng.value + 5); e.preventDefault(); }
-});
-
-function setTheme(t) {
-  const d = themes[t];
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
-  const still = !!d.still;
-  ba.classList.toggle('static', still);
-  ba.querySelectorAll('.lb,.bar,.knob').forEach(el => (el.hidden = still));
-  $('baHint').hidden = still;
-  if (still) { $('baFoto').src = `img/${d.still}.webp`; $('baFoto').alt = `Lijnportret van ${d.alt}`; ba.style.setProperty('--p', '100%'); }
-  else { $('baFoto').src = `img/${d.foto}.webp`; $('baPortret').src = `img/${d.portret}.webp`; $('baFoto').alt = `Originele foto van ${d.alt}`; $('baPortret').alt = `Lijnportret van ${d.alt}`; setP(50); }
-  st.kind = d.kind; check('kind', d.kind); $('txt').value = kinds.find(x => x.id === d.kind).text;
-  st.size = d.size; check('size', d.size);
-  if (d.format) { st.format = d.format; check('format', d.format); }
-  else if (formats.find(f => f.id === st.format).wall) { st.format = 'v15'; check('format', 'v15'); }
-  render();
-}
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
-
-// ---------- uitklappen ----------
-document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => {
-  const t = a.dataset.open === 'faq' ? $('faqBox') : $(a.dataset.open);
-  if (t) { t.open = true; setTimeout(() => t.scrollIntoView({ block: 'start' }), 30); }
-}));
-if (matchMedia('(max-width:880px)').matches) ['d2', 'd3', 'd4'].forEach(id => ($(id).open = false));
-$('d1').addEventListener('change', () => { if (matchMedia('(max-width:880px)').matches && !$('d2').open) $('d2').open = true; });
-document.querySelectorAll('a[href="#upload"]').forEach(a => a.addEventListener('click', () => { $('d3').open = true; }));
-
-const mbar = $('mbar');
-const mbarObs = new IntersectionObserver(([e]) => mbar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0));
-mbarObs.observe(document.querySelector('.h-rest .cta'));
-
-// ---------- contact ----------
-$('contactForm').addEventListener('submit', e => { e.preventDefault(); $('cOk').hidden = false; });
-
-// ---------- afrekenen ----------
-const dlg = $('dlg');
-$('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const k = kinds.find(x => x.id === st.kind), c = colors.find(x => x.id === st.color), t = total(), tx = $('txt').value.trim();
-  $('dlgBody').innerHTML = `
-    <h3>Jouw bestelling</h3>
-    <p class="note" style="margin:0 0 12px">${esc(k.title)} · ${t.s.name} · ${c.name} · ${t.f.name}${tx ? ` · “${esc(tx)}”` : ''}</p>
-    <div class="row total" style="margin:0"><span>Totaal</span><span>${eur(t.tot)}</span></div>
-    ${free ? '' : '<p class="full-note">Deze week is vol: we maken je portret volgende week.</p>'}
-    <form id="co" novalidate>
-      <label for="nm">Naam</label><input class="field" id="nm" autocomplete="name">
-      <label for="em">E-mailadres <span style="font-weight:400;color:var(--muted)">voor de digitale proef</span></label><input class="field" id="em" type="email" autocomplete="email">
-      <div class="two"><div><label for="pc">Postcode</label><input class="field" id="pc" autocomplete="postal-code"></div><div><label for="hn">Huisnummer</label><input class="field" id="hn"></div></div>
-      <div class="mollie">Na deze stap ga je naar de beveiligde betaalpagina van Mollie. In deze voorbeeldwebsite is betalen nog niet gekoppeld.</div>
-      <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit">Naar betalen</button></div>
-    </form>`;
-  dlg.showModal();
-  $('cancel').onclick = () => dlg.close();
-  $('co').onsubmit = ev => {
-    ev.preventDefault();
-    if (!$('nm').value.trim()) { $('nm').focus(); return; }
-    if (!/^\S+@\S+\.\S+$/.test($('em').value)) { $('em').focus(); $('em').style.borderColor = '#b4442f'; return; }
-    $('dlgBody').innerHTML = `<div class="done"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><h3>Zo ziet de volgende stap eruit</h3><p class="lead" style="margin:10px auto 20px">In de echte webshop ga je nu naar Mollie om te betalen. Daarna krijg je een bevestiging per e-mail en binnen 1–2 werkdagen je digitale proef.</p><button class="btn" id="ok">Sluiten</button></div>`;
-    $('ok').onclick = () => dlg.close();
-  };
-});
-
-render();
-}
-</script>
+<script src="/winkel.js" defer></script>
 </body>
 </html>

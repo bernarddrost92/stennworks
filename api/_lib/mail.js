@@ -1,0 +1,105 @@
+// E-mail via de mailserver van mijndomein (SMTP). Zolang die nog niet is ingesteld,
+// wordt de mail niet verstuurd maar wel bij de bestelling bewaard, zodat je in het beheer ziet wat er uit zou gaan.
+import { describe, eur, weekLabel } from './core.js';
+
+const configured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+const FROM = () => process.env.MAIL_FROM || 'Foto in Vorm <info@fotoinvorm.nl>';
+export const SHOP = () => process.env.SHOP_EMAIL || 'info@fotoinvorm.nl';
+
+let transporter;
+async function transport() {
+  if (transporter) return transporter;
+  const nodemailer = (await import('nodemailer')).default;
+  const port = +(process.env.SMTP_PORT || 465);
+  transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST, port, secure: port === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
+  return transporter;
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function layout(title, paras, button) {
+  const body = paras.map(p => `<p style="margin:0 0 14px">${p}</p>`).join('');
+  const btn = button ? `<p style="margin:22px 0"><a href="${esc(button.url)}" style="background:#1d1b18;color:#fff;text-decoration:none;padding:13px 22px;border-radius:999px;font-weight:600;display:inline-block">${esc(button.label)}</a></p>` : '';
+  return `<!doctype html><html lang="nl"><body style="margin:0;background:#f1ece4;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1d1b18;line-height:1.55;font-size:15px">
+<div style="max-width:560px;margin:0 auto;background:#fbfaf8;border-radius:16px;padding:28px">
+<p style="font-family:Georgia,serif;font-size:22px;margin:0 0 18px">Foto <i style="color:#7b5236">in</i> Vorm</p>
+<h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>${body}${btn}
+<p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>Foto in Vorm · fotoinvorm.nl</p>
+</div></body></html>`;
+}
+const toText = html => html.replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g, '$2: $1').replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
+
+export async function send(order, { to, subject, html, replyTo }) {
+  const entry = { at: new Date().toISOString(), to, subject, sent: false };
+  if (configured()) {
+    try {
+      const t = await transport();
+      await t.sendMail({ from: FROM(), to, subject, html, text: toText(html), ...(replyTo ? { replyTo } : {}) });
+      entry.sent = true;
+    } catch (e) { entry.error = String(e.message || e).slice(0, 200); console.error('mail', e); }
+  } else entry.error = 'Mailserver nog niet ingesteld';
+  if (order) { entry.text = toText(html).slice(0, 4000); (order.mails ||= []).push(entry); }
+  return entry;
+}
+
+const link = (base, o) => `${base}/bestelling?id=${o.id}&t=${o.token}`;
+const summary = o => `<b>${esc(o.id)}</b><br>${esc(describe(o))}${o.config.text ? `<br>Tekst op het voetje: “${esc(o.config.text)}”` : ''}<br>Totaal: ${eur(o.price.total)}`;
+
+export const mails = {
+  paidCustomer: (o, base) => ({
+    to: o.customer.email, subject: `Bedankt voor je bestelling ${o.id}`,
+    html: layout(`Bedankt, ${o.customer.name.split(' ')[0]}!`, [
+      'We hebben je betaling ontvangen en gaan aan de slag met jullie portret.',
+      summary(o),
+      (o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder, dan kunnen we beginnen.'),
+      `Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. We printen pas als jij akkoord bent.${o.slotWeek ? ` Je portret staat ingepland voor ${weekLabel(o.slotWeek)}.` : ''}`,
+    ], { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  paidShop: (o, base) => ({
+    to: SHOP(), replyTo: o.customer.email, subject: `Nieuwe bestelling ${o.id} – ${eur(o.price.total)}${o.demo ? ' (test)' : ''}`,
+    html: layout('Nieuwe bestelling', [
+      summary(o),
+      `${esc(o.customer.name)} · ${esc(o.customer.email)}${o.customer.phone ? ' · ' + esc(o.customer.phone) : ''}`,
+      `Foto's: ${o.photos?.length || 0}${o.config.note ? `<br>Opmerking: ${esc(o.config.note)}` : ''}`,
+      `Ingepland: ${o.slotWeek ? weekLabel(o.slotWeek) : '-'}`,
+    ], { label: 'Open in het beheer', url: `${base}/beheer#${o.id}` }),
+  }),
+  proof: (o, base) => ({
+    to: o.customer.email, subject: `Je digitale proef staat klaar (${o.id})`,
+    html: layout('Je digitale proef staat klaar', [
+      `Hoi ${esc(o.customer.name.split(' ')[0])}, de lijntekening van jullie portret is klaar. Bekijk hem via de knop hieronder.`,
+      o.proofs?.at(-1)?.note ? `Toelichting: ${esc(o.proofs.at(-1).note)}` : '',
+      'Ben je tevreden? Klik dan op <b>Akkoord</b>. Wil je iets anders? Laat het ons weten via dezelfde pagina. We printen pas na jouw akkoord.',
+    ].filter(Boolean), { label: 'Bekijk je proef', url: link(base, o) }),
+  }),
+  feedbackShop: (o, base, msg) => ({
+    to: SHOP(), replyTo: o.customer.email, subject: `Aanpassing gevraagd: ${o.id}`,
+    html: layout('De klant wil iets aanpassen', [summary(o), `<b>Wens van de klant:</b><br>${esc(msg).replace(/\n/g, '<br>')}`], { label: 'Open in het beheer', url: `${base}/beheer#${o.id}` }),
+  }),
+  approvedShop: (o, base) => ({
+    to: SHOP(), subject: `Akkoord: ${o.id} mag geprint worden`,
+    html: layout('Ontwerp goedgekeurd', [summary(o), `Verzenden uiterlijk: ${new Date(o.shipBy).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })}`], { label: 'Open in het beheer', url: `${base}/beheer#${o.id}` }),
+  }),
+  approvedCustomer: (o, base) => ({
+    to: o.customer.email, subject: `Akkoord ontvangen, we gaan printen (${o.id})`,
+    html: layout('Dank je, we gaan printen!', [
+      'Je hebt het ontwerp goedgekeurd. We printen nu je portret, maken het bijpassende voetje en pakken alles zorgvuldig in.',
+      `Je portret wordt uiterlijk ${new Date(o.shipBy).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })} verzonden.`,
+    ], { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  shipped: (o, base) => ({
+    to: o.customer.email, subject: `Je portret is onderweg (${o.id})`,
+    html: layout('Je portret is onderweg', [
+      'Je lijnportret is zorgvuldig ingepakt en verzonden. Veel plezier ermee!',
+      o.tracking ? (/^https?:\/\//.test(o.tracking) ? `Volg je pakket: <a href="${esc(o.tracking)}">${esc(o.tracking)}</a>` : `Track &amp; trace-code: <b>${esc(o.tracking)}</b>`) : '',
+      'Blij met het resultaat? We vinden het heel leuk als je een foto van het portret in jullie huis stuurt.',
+    ].filter(Boolean), { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  contact: (m) => ({
+    to: SHOP(), replyTo: m.email, subject: `Bericht via de website van ${m.name}`,
+    html: layout('Nieuw bericht via de website', [`${esc(m.name)} · ${esc(m.email)}`, esc(m.message).replace(/\n/g, '<br>')]),
+  }),
+};

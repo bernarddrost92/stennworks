@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beheer · Foto in Vorm</title>
+<link rel="icon" href="/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pagina.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:400 30px Newsreader,serif}
+.stat span{font-size:13.5px;color:var(--muted)}
+.dots{display:flex;gap:3px;margin-top:6px}.dots i{width:7px;height:14px;border-radius:2px;background:#d8cdbd}.dots i.on{background:var(--acc)}
+.tabs{display:flex;gap:6px;margin:26px 0 10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 14px Manrope,sans-serif;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--sand)}
+tr.row{cursor:pointer}tr.row:hover td{background:#faf7f2}
+tr:last-child td{border-bottom:0}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:20px;padding:0;width:min(860px,calc(100% - 16px));max-height:calc(100% - 24px);box-shadow:0 30px 80px #0005}
+dialog::backdrop{background:#1d1b1870}
+.dlg{padding:22px clamp(16px,3vw,28px)}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0 0;font-size:14.5px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph a img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.box{background:var(--sand);border-radius:14px;padding:14px;margin-top:14px}
+.box h3{font-size:19px;margin-bottom:6px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.log{font-size:13.5px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+.log li{margin:2px 0}
+details.mail{border-top:1px solid var(--line);padding:6px 0;font-size:13.5px}
+details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;background:#fff;border-radius:10px;padding:10px;margin:6px 0 0}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+#login{max-width:380px;margin:8vh auto}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a><span class="muted">Beheer <button class="btn small ghost" id="out" hidden style="margin-left:8px">Uitloggen</button></span></div></div>
+
+<main class="wide">
+  <form id="login" class="card" hidden>
+    <h1 style="font-size:32px">Inloggen</h1>
+    <label class="l" for="pw">Wachtwoord</label>
+    <input class="field" id="pw" type="password" autocomplete="current-password">
+    <p class="err" id="lerr" hidden></p>
+    <button class="btn" style="margin-top:14px;width:100%">Inloggen</button>
+  </form>
+
+  <div id="dash" hidden>
+    <h1>Bestellingen</h1>
+    <div class="grid" id="stats"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="list"></div>
+    <div class="card" style="margin-top:26px">
+      <h3>Capaciteit</h3>
+      <form id="setf" class="row2">
+        <label for="per">Bestellingen per week</label><input class="field" id="per" type="number" min="1" max="100" style="width:90px">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paused"> Tijdelijk geen bestellingen aannemen</label>
+        <button class="btn small">Opslaan</button><span id="setmsg" class="okmsg"></span>
+      </form>
+    </div>
+  </div>
+</main>
+<dialog id="dlg"><div class="dlg" id="det"></div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
+const dt = d => d ? new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const dd = d => d ? new Date(d).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+const wk = k => k ? 'week ' + +k.split('-W')[1] : '–';
+let tok = localStorage.getItem('fivAdmin') || '', data, tab = 'todo', cur;
+
+const TABS = {
+  todo: ['Te doen', o => ['betaald', 'aanpassen', 'goedgekeurd', 'geprint'].includes(o.status)],
+  wait: ['Wacht op klant', o => o.status === 'proef'],
+  open: ['Niet betaald', o => o.status === 'nieuw'],
+  done: ['Afgerond', o => ['verzonden', 'geannuleerd'].includes(o.status)],
+  all: ['Alles', () => true],
+  msgs: ['Berichten', null],
+};
+const NEXT = { betaald: 'Proef maken', aanpassen: 'Proef aanpassen', goedgekeurd: 'Printen', geprint: 'Versturen', proef: 'Wacht op akkoord', nieuw: 'Wacht op betaling' };
+
+async function api(payload) {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify(payload) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && payload.do !== 'login') { logout(); throw new Error('Log opnieuw in'); }
+  if (!r.ok) throw new Error(j.error || 'Er ging iets mis');
+  return j;
+}
+function logout() { tok = ''; localStorage.removeItem('fivAdmin'); $('dash').hidden = true; $('out').hidden = true; $('login').hidden = false; }
+$('out').onclick = logout;
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('lerr').hidden = true;
+  try { tok = (await api({ do: 'login', password: $('pw').value })).token; localStorage.setItem('fivAdmin', tok); start(); }
+  catch (x) { $('lerr').textContent = x.message; $('lerr').hidden = false; }
+};
+
+async function start() {
+  $('login').hidden = true; $('dash').hidden = false; $('out').hidden = false;
+  await refresh();
+  const h = location.hash.slice(1); if (h) open(h);
+}
+async function refresh() {
+  data = await api({ do: 'overview' });
+  const c = data.capacity, todo = data.orders.filter(TABS.todo[1]).length;
+  const thisWeek = data.orders.filter(o => o.slotWeek === c.week && !['nieuw', 'geannuleerd'].includes(o.status));
+  const omzet = thisWeek.reduce((s, o) => s + o.total, 0);
+  $('stats').innerHTML = `
+    <div class="stat"><b>${c.used} / ${c.perWeek}</b><span>plekken bezet in ${esc(c.weekLabel)}${c.paused ? ' · gepauzeerd' : ''}</span><div class="dots">${Array.from({ length: c.perWeek }, (_, i) => `<i class="${i < c.used ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="stat"><b>${todo}</b><span>bestellingen te doen</span></div>
+    <div class="stat"><b>${data.orders.filter(o => o.status === 'proef').length}</b><span>proeven wachten op de klant</span></div>
+    <div class="stat"><b>${eur(omzet)}</b><span>omzet ${esc(c.weekLabel)}</span></div>`;
+  $('per').value = data.settings.perWeek; $('paused').checked = !!data.settings.paused;
+  drawTabs(); drawList();
+}
+function drawTabs() {
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, [name, f]]) => {
+    const n = f ? data.orders.filter(f).length : data.messages.length;
+    return `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${name} <span style="opacity:.6">${n}</span></button>`;
+  }).join('');
+  $('tabs').querySelectorAll('button').forEach(b => (b.onclick = () => { tab = b.dataset.k; drawTabs(); drawList(); }));
+}
+function drawList() {
+  if (tab === 'msgs') {
+    $('list').innerHTML = data.messages.length ? data.messages.map(m => `<div class="msg"><b>${esc(m.name)}</b> · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a> <span class="muted" style="font-size:13px">· ${dt(m.at)}${m.mailed ? '' : ' · niet gemaild'}</span><p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.message)}</p></div>`).join('') : '<div class="card empty">Nog geen berichten.</div>';
+    return;
+  }
+  const rows = data.orders.filter(TABS[tab][1]);
+  if (!rows.length) { $('list').innerHTML = '<div class="card empty">Niets in deze lijst.</div>'; return; }
+  $('list').innerHTML = `<table><thead><tr><th>Bestelling</th><th>Klant</th><th class="hide-s">Portret</th><th>Status</th><th class="hide-s">Week</th><th class="hide-s">Bedrag</th></tr></thead><tbody>${rows.map(o => `
+    <tr class="row" data-id="${o.id}" tabindex="0"><td><b>${o.id}</b>${o.demo ? ' <span class="pill">test</span>' : ''}<br><span class="muted" style="font-size:12.5px">${dt(o.createdAt)}</span></td>
+    <td>${esc(o.name)}${o.photos ? '' : '<br><span class="err" style="font-size:12.5px">geen foto</span>'}</td>
+    <td class="hide-s">${esc(data.catalog.sizes[o.size]?.[0])} · ${esc(data.catalog.colors[o.color])}<br><span class="muted" style="font-size:12.5px">${esc(data.catalog.formats[o.format]?.[0])}</span></td>
+    <td><span class="pill ${o.status}">${esc(data.statuses[o.status])}</span>${NEXT[o.status] ? `<br><span class="muted" style="font-size:12.5px">${NEXT[o.status]}${o.shipBy && o.status !== 'verzonden' ? ' · uiterlijk ' + dd(o.shipBy) : ''}</span>` : ''}</td>
+    <td class="hide-s">${wk(o.slotWeek)}</td><td class="hide-s">${eur(o.total)}</td></tr>`).join('')}</tbody></table>`;
+  $('list').querySelectorAll('tr.row').forEach(r => { r.onclick = () => open(r.dataset.id); r.onkeydown = e => { if (e.key === 'Enter') open(r.dataset.id); }; });
+}
+$('setf').onsubmit = async e => {
+  e.preventDefault();
+  try { await api({ do: 'settings', perWeek: +$('per').value, paused: $('paused').checked }); $('setmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('setmsg').textContent = ''), 2000); }
+  catch (x) { $('setmsg').textContent = x.message; }
+};
+
+const f = p => `/api/bestand?id=${encodeURIComponent(cur.order.id)}&p=${encodeURIComponent(p)}&a=${encodeURIComponent(tok)}`;
+async function open(id) {
+  try { cur = await api({ do: 'get', id }); } catch (x) { alert(x.message); return; }
+  history.replaceState(null, '', '#' + id);
+  draw(); if (!$('dlg').open) $('dlg').showModal();
+}
+$('dlg').addEventListener('close', () => history.replaceState(null, '', location.pathname));
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+
+function draw() {
+  const o = cur.order, c = o.config, k = o.customer, s = o.status;
+  const proofForm = ['betaald', 'aanpassen', 'proef'].includes(s) ? `
+    <div class="box"><h3>${o.proofs?.length ? 'Nieuwe proef sturen' : 'Proef sturen'}</h3>
+      ${s === 'aanpassen' && o.feedback ? `<p style="margin:0 0 8px"><b>Wens van de klant:</b> ${esc(o.feedback.message)}</p>` : ''}
+      <input type="file" id="pf" accept="image/*" class="field" style="padding:8px">
+      <textarea class="field" id="pn" placeholder="Toelichting voor de klant (optioneel)" style="margin-top:8px;min-height:60px"></textarea>
+      <div class="row2"><button class="btn small" id="sendProof">Proef uploaden en klant mailen</button><span id="pmsg" class="muted"></span></div></div>` : '';
+  const step = {
+    nieuw: `<button class="btn small ghost" data-st="betaald">Handmatig op betaald zetten</button>`,
+    goedgekeurd: `<button class="btn small" data-st="geprint">Geprint</button>`,
+    geprint: `<input class="field" id="tt" placeholder="Track & trace-code of link" style="max-width:320px"><button class="btn small" data-st="verzonden">Verzonden, klant mailen</button>`,
+  }[s] || '';
+  $('det').innerHTML = `
+    <div class="dhead"><div><p class="muted" style="margin:0">${dt(o.createdAt)}${o.demo ? ' · <b>testbestelling</b>' : ''}</p><h2 style="margin:2px 0 6px">${o.id}</h2><span class="pill ${s}">${esc(data.statuses[s])}</span>${o.shipBy && !['verzonden', 'geannuleerd'].includes(s) ? ` <span class="muted" style="font-size:13.5px">verzenden uiterlijk ${dd(o.shipBy)}</span>` : ''}</div>
+      <button class="btn small ghost" onclick="document.getElementById('dlg').close()">Sluiten</button></div>
+    ${step ? `<div class="row2" style="margin-top:14px">${step}</div>` : ''}
+    ${proofForm}
+    <p class="err" id="derr" hidden></p>
+    <div class="cols">
+      <div><h3>Portret</h3><dl>
+        <dt>Soort</dt><dd>${esc(data.catalog.kinds[c.kind])} · ${esc(data.catalog.sizes[c.size]?.[0])}</dd><dt>Kleur</dt><dd>${esc(data.catalog.colors[c.color])}</dd><dt>Uitvoering</dt><dd>${esc(data.catalog.formats[c.format]?.[0])}</dd>
+        <dt>Voetje</dt><dd>${c.text ? '“' + esc(c.text) + '”' : '–'}</dd>
+        ${c.note ? `<dt>Wensen</dt><dd>${esc(c.note)}</dd>` : ''}
+        <dt>Cadeau</dt><dd>${c.gift ? 'ja' + (c.giftMsg ? ' · kaartje: “' + esc(c.giftMsg) + '”' : '') : 'nee'}</dd>
+        <dt>Bedrag</dt><dd>${eur(o.price.total)} ${o.payment?.method ? '· ' + esc(o.payment.method) : ''}</dd>
+        <dt>Week</dt><dd>${wk(o.slotWeek || o.plannedWeek)}</dd></dl></div>
+      <div><h3>Klant</h3><dl>
+        <dt>Naam</dt><dd>${esc(k.name)}</dd><dt>E-mail</dt><dd><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></dd>
+        ${k.phone ? `<dt>Telefoon</dt><dd>${esc(k.phone)}</dd>` : ''}
+        <dt>Adres</dt><dd id="addr">${esc(k.street)} ${esc(k.house)}<br>${esc(k.postcode)} ${esc(k.city)}</dd></dl>
+        <div class="row2"><button class="btn small ghost" id="copyAddr">Adres kopiëren</button><button class="btn small ghost" id="copyLink">Klantlink kopiëren</button></div></div>
+    </div>
+    <h3 style="margin-top:20px">Foto's van de klant</h3>
+    ${o.photos?.length ? `<div class="ph">${o.photos.map(p => `<a href="${f(p.path)}" target="_blank" rel="noopener"><img src="${f(p.path)}" alt="${esc(p.name)}"></a>`).join('')}</div>` : `<p class="muted">${o.photosDeleted ? "Foto's zijn verwijderd." : 'Nog geen foto ontvangen.'}</p>`}
+    ${o.proofs?.length ? `<h3 style="margin-top:18px">Verstuurde proeven</h3><div class="ph">${o.proofs.map(p => `<a href="${f(p.path)}" target="_blank" rel="noopener" title="${esc(p.note)}"><img src="${f(p.path)}" alt="Proef"></a>`).join('')}</div>` : ''}
+    <h3 style="margin-top:20px">Notities</h3>
+    ${(o.notes || []).map(n => `<p style="margin:4px 0;font-size:14.5px"><span class="muted">${dt(n.at)}</span> · ${esc(n.text)}</p>`).join('')}
+    <div class="row2"><input class="field" id="nt" placeholder="Interne notitie" style="flex:1"><button class="btn small ghost" id="addNote">Toevoegen</button></div>
+    <h3 style="margin-top:20px">E-mails</h3>
+    ${(o.mails || []).map(m => `<details class="mail"><summary>${dt(m.at)} · ${esc(m.subject)} → ${esc(m.to)} ${m.sent ? '<span class="okmsg">verstuurd</span>' : `<span class="err">niet verstuurd${m.error ? ' (' + esc(m.error) + ')' : ''}</span>`}</summary><pre>${esc(m.text || '')}</pre></details>`).join('') || '<p class="muted">Nog geen e-mails.</p>'}
+    <h3 style="margin-top:20px">Geschiedenis</h3>
+    <ul class="log">${(o.history || []).map(h => `<li>${dt(h.at)} · ${esc(h.text)} <span style="opacity:.6">(${esc(h.by)})</span></li>`).join('')}</ul>
+    <div class="row2" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">
+      ${o.photos?.length ? `<button class="btn small ghost" id="delPh">Foto's van klant verwijderen</button>` : ''}
+      ${!['verzonden', 'geannuleerd'].includes(s) ? `<button class="btn small ghost" data-st="geannuleerd" data-confirm="Weet je zeker dat je deze bestelling wilt annuleren? Een terugbetaling doe je zelf in Mollie.">Annuleren</button>` : ''}
+    </div>`;
+  bindDetail();
+}
+
+function bindDetail() {
+  const o = cur.order, err = $('derr');
+  const run = async (payload, btn) => {
+    err.hidden = true; if (btn) btn.disabled = true;
+    try { cur.order = (await api({ id: o.id, ...payload })).order; draw(); refresh(); }
+    catch (x) { err.textContent = x.message; err.hidden = false; if (btn) btn.disabled = false; }
+  };
+  $('det').querySelectorAll('[data-st]').forEach(b => (b.onclick = () => {
+    if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+    run({ do: 'status', status: b.dataset.st, tracking: $('tt')?.value || '' }, b);
+  }));
+  $('addNote').onclick = () => $('nt').value.trim() && run({ do: 'note', text: $('nt').value }, $('addNote'));
+  $('delPh') && ($('delPh').onclick = () => confirm("De foto's van de klant definitief verwijderen?") && run({ do: 'deletePhotos' }, $('delPh')));
+  $('copyAddr').onclick = () => navigator.clipboard.writeText(`${o.customer.name}\n${o.customer.street} ${o.customer.house}\n${o.customer.postcode} ${o.customer.city}`).then(() => ($('copyAddr').textContent = 'Gekopieerd'));
+  $('copyLink').onclick = () => navigator.clipboard.writeText(cur.link).then(() => ($('copyLink').textContent = 'Gekopieerd'));
+  $('sendProof') && ($('sendProof').onclick = async () => {
+    const file = $('pf').files[0]; if (!file) { err.textContent = 'Kies eerst een afbeelding van de proef'; err.hidden = false; return; }
+    $('pmsg').textContent = 'Uploaden…';
+    try { run({ do: 'proof', note: $('pn').value, ...(await shrink(file)) }, $('sendProof')); }
+    catch (x) { err.textContent = x.message; err.hidden = false; }
+  });
+}
+
+async function shrink(file, max = 2000) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .9, blob;
+  do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 2_600_000 && q > .4);
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+  return { type: 'image/jpeg', data };
+}
+
+if (tok) start().catch(() => logout()); else $('login').hidden = false;
+}
+</script>
+</body>
+</html>

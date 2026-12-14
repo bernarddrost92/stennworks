@@ -1,0 +1,102 @@
+import { CATALOG, HttpError, STATUS, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
+import { markPaid } from './_lib/flow.js';
+import { mails, send } from './_lib/mail.js';
+import { delFiles, listFiles, putFile, readJSON } from './_lib/store.js';
+
+const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const tries = new Map(); // eenvoudige rem op wachtwoord raden (per serverinstantie)
+
+async function messages() {
+  const files = (await listFiles('messages/')).sort((a, b) => (a.pathname < b.pathname ? 1 : -1)).slice(0, 50);
+  return (await Promise.all(files.map(f => readJSON(f.pathname).catch(() => null)))).filter(Boolean);
+}
+
+export const POST = handle(async req => {
+  const b = await body(req, 4_000_000);
+  const base = siteUrl(req);
+
+  if (b.do === 'login') {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || 'x';
+    const t = tries.get(ip) || { n: 0, at: Date.now() };
+    if (Date.now() - t.at > 15 * 60e3) { t.n = 0; t.at = Date.now(); }
+    if (t.n >= 8) throw new HttpError('Te vaak geprobeerd. Wacht een kwartier.', 429);
+    const pw = process.env.ADMIN_PASSWORD;
+    if (!pw || !safeEqual(String(b.password || ''), pw)) { t.n++; tries.set(ip, t); throw new HttpError('Wachtwoord klopt niet', 401); }
+    return json({ token: adminToken(30) });
+  }
+  if (!isAdmin(req)) throw new HttpError('Log opnieuw in', 401);
+
+  if (b.do === 'overview') {
+    const orders = await listOrders();
+    const cap = await capacity(orders);
+    return json({
+      orders: orders.map(o => ({
+        id: o.id, status: o.status, createdAt: o.createdAt, name: o.customer.name, total: o.price.total,
+        kind: o.config.kind, size: o.config.size, color: o.config.color, format: o.config.format,
+        slotWeek: o.slotWeek || o.plannedWeek, demo: !!o.demo, photos: (o.photos || []).length, shipBy: o.shipBy || null,
+        hasFeedback: o.status === 'aanpassen',
+      })),
+      capacity: cap, settings: await getSettings(), messages: await messages(), statuses: STATUS, catalog: CATALOG,
+    });
+  }
+
+  if (b.do === 'settings') {
+    const s = await getSettings();
+    const per = Math.round(+b.perWeek);
+    if (!(per >= 1 && per <= 100)) throw new HttpError('Kies een aantal tussen 1 en 100');
+    s.perWeek = per; s.paused = !!b.paused;
+    await saveSettings(s);
+    return json({ settings: s, capacity: await capacity() });
+  }
+
+  const o = await loadOrder(b.id);
+  if (!o) throw new HttpError('Bestelling niet gevonden', 404);
+  const by = 'beheer';
+
+  switch (b.do) {
+    case 'get': return json({ order: o, link: `${base}/bestelling?id=${o.id}&t=${o.token}` });
+
+    case 'proof': { // proef uploaden en klant mailen
+      if (!['betaald', 'aanpassen', 'proef'].includes(o.status)) throw new HttpError('Een proef kan pas na betaling en vóór akkoord');
+      const ext = TYPES[b.type]; if (!ext) throw new HttpError('Upload de proef als JPG, PNG of WEBP');
+      const buf = Buffer.from(String(b.data || ''), 'base64');
+      if (buf.length < 1000 || buf.length > 3_000_000) throw new HttpError('Dit bestand is leeg of te groot');
+      const path = await putFile(`proofs/${o.id}/${Date.now()}.${ext}`, buf, b.type, { ttlDays: 365 });
+      (o.proofs ||= []).push({ path, at: new Date().toISOString(), note: clean(b.note, 1000) });
+      o.status = 'proef';
+      log(o, `Proef ${o.proofs.length} verstuurd`, by);
+      await send(o, mails.proof(o, base));
+      break;
+    }
+    case 'status': {
+      const to = b.status;
+      if (!STATUS[to]) throw new HttpError('Onbekende status');
+      if (to === 'betaald' && o.status === 'nieuw') { o.payment = { ...(o.payment || {}), status: 'paid', method: clean(b.method, 40) || 'handmatig' }; await markPaid(o, base, 'Handmatig op betaald gezet'); return json({ order: o }); }
+      if (to === 'goedgekeurd' && !o.shipBy) { o.approvedAt = new Date().toISOString(); o.shipBy = addWorkdays(o.approvedAt, 7); }
+      if (to === 'verzonden') { o.tracking = clean(b.tracking, 300); o.shippedAt = new Date().toISOString(); }
+      const from = o.status; o.status = to;
+      log(o, `Status: ${STATUS[from]} → ${STATUS[to]}${b.note ? ' · ' + clean(b.note, 200) : ''}`, by);
+      if (to === 'verzonden' && b.mail !== false) await send(o, mails.shipped(o, base));
+      break;
+    }
+    case 'note': {
+      const text = clean(b.text, 2000); if (!text) throw new HttpError('Lege notitie');
+      (o.notes ||= []).push({ at: new Date().toISOString(), text });
+      break;
+    }
+    case 'deletePhotos': {
+      await delFiles((o.photos || []).map(p => p.path));
+      log(o, `${(o.photos || []).length} foto('s) verwijderd`, by);
+      o.photos = []; o.photosDeleted = true;
+      break;
+    }
+    case 'plan': {
+      if (!/^\d{4}-W\d{2}$/.test(b.week || '')) throw new HttpError('Ongeldige week');
+      o.slotWeek = b.week; log(o, 'Ingepland in ' + b.week, by);
+      break;
+    }
+    default: throw new HttpError('Onbekende actie');
+  }
+  await saveOrder(o);
+  return json({ order: o });
+});

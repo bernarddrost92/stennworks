@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Je bestelling · Foto in Vorm</title>
+<link rel="icon" href="/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pagina.css">
+<style>
+.steps{display:flex;gap:4px;margin:22px 0 4px;list-style:none;padding:0}
+.steps li{flex:1;font-size:12.5px;color:var(--muted);text-align:center}
+.steps li::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.steps li.done::before{background:var(--acc)}
+.steps li.now{color:var(--ink);font-weight:700}
+.steps li.now::before{background:var(--acc)}
+.proof img{border-radius:14px;border:1px solid var(--line);background:var(--sand);max-height:70vh;margin:0 auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts .btn{flex:1 1 200px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:70px;height:70px;object-fit:cover;border-radius:10px}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed #c9b9a6;border-radius:14px;padding:14px;background:#fff;cursor:pointer;margin-top:10px}
+.drop:hover{border-color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a></div></div>
+<main id="app"><p class="muted">Je bestelling wordt geladen…</p></main>
+<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></footer>
+<script>
+{
+const q = new URLSearchParams(location.search), id = q.get('id'), t = q.get('t');
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
+const day = d => new Date(d).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+const file = p => `/api/bestand?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}&p=${encodeURIComponent(p)}`;
+const FLOW = ['betaald', 'proef', 'goedgekeurd', 'geprint', 'verzonden'];
+const LABEL = { betaald: 'Betaald', proef: 'Proef', goedgekeurd: 'Akkoord', geprint: 'Geprint', verzonden: 'Verzonden' };
+let o, polls = 0;
+
+async function post(url, data) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Er ging iets mis. Probeer het zo nog eens.');
+  return j;
+}
+async function load() {
+  const r = await fetch(`/api/bestelling?id=${encodeURIComponent(id || '')}&t=${encodeURIComponent(t || '')}`);
+  if (!r.ok) { app.innerHTML = '<h1>Bestelling niet gevonden</h1><p class="muted">Controleer of je de volledige link uit je e-mail hebt gebruikt. Lukt het niet? Mail ons gerust.</p>'; return; }
+  o = await r.json(); draw();
+  // net terug van Mollie: even wachten tot de betaling binnen is
+  if (o.status === 'nieuw' && q.get('betaald') && polls++ < 10) setTimeout(load, 2500);
+}
+
+function draw() {
+  const stage = o.status === 'aanpassen' ? 1 : FLOW.indexOf(o.status);
+  const steps = o.status === 'nieuw' || o.status === 'geannuleerd' ? '' :
+    `<ol class="steps">${FLOW.map((s, i) => `<li class="${i < stage ? 'done' : i === stage ? 'now' : ''}">${LABEL[s]}</li>`).join('')}</ol>`;
+  let main = '';
+  const first = esc(o.name.split(' ')[0]);
+  switch (o.status) {
+    case 'nieuw':
+      main = q.get('betaald') && polls < 10
+        ? `<div class="card"><h3>We verwerken je betaling…</h3><p class="muted">Een moment geduld, deze pagina ververst vanzelf.</p></div>`
+        : `<div class="card"><h3>Je bestelling is nog niet betaald</h3><p class="muted">${o.paymentStatus === 'canceled' ? 'Je hebt de betaling afgebroken.' : o.paymentStatus === 'expired' || o.paymentStatus === 'failed' ? 'De betaling is niet gelukt.' : 'Rond je betaling af, dan gaan we aan de slag.'}</p>
+           <div class="acts"><button class="btn" id="pay">Nu betalen · ${eur(o.price.total)}</button></div><p class="err" id="perr" hidden></p></div>`;
+      break;
+    case 'betaald':
+      main = `<div class="card"><h3>Dank je, ${first}! We maken je ontwerp.</h3><p class="muted">Binnen 1–2 werkdagen krijg je de digitale proef per e-mail en op deze pagina.${o.slotWeek ? ` Je portret staat ingepland voor ${esc(o.slotWeek)}.` : ''}</p></div>`;
+      break;
+    case 'proef': {
+      const p = o.proofs.at(-1);
+      main = `<div class="card proof"><h3>Je digitale proef staat klaar</h3>
+        <p class="muted">Bekijk hem rustig. Klopt alles? Geef dan akkoord. Wil je iets anders? Laat het ons weten. We printen pas na jouw akkoord.</p>
+        ${p.note ? `<p><b>Toelichting:</b> ${esc(p.note)}</p>` : ''}
+        <img src="${file(p.path)}" alt="Digitale proef van je lijnportret">
+        <div class="acts"><button class="btn" id="ok">Akkoord, print maar</button><button class="btn ghost" id="change">Ik wil iets aanpassen</button></div>
+        <form id="fb" hidden style="margin-top:14px"><label class="l" for="msg">Wat wil je anders?</label>
+          <textarea class="field" id="msg" placeholder="Bijvoorbeeld: mijn haar iets langer, de bril van opa erbij"></textarea>
+          <div class="acts"><button class="btn" type="submit">Verstuur je wens</button></div></form>
+        <p class="err" id="perr" hidden></p></div>`;
+      break;
+    }
+    case 'aanpassen':
+      main = `<div class="card"><h3>We passen je ontwerp aan</h3><p class="muted">We hebben je wens ontvangen en sturen je zo snel mogelijk een nieuwe proef.</p>${o.feedback ? `<p><b>Jouw wens:</b> ${esc(o.feedback.message)}</p>` : ''}</div>`;
+      break;
+    case 'goedgekeurd':
+      main = `<div class="card"><h3>Akkoord ontvangen, we printen je portret</h3><p class="muted">We printen je portret in 3D, maken het bijpassende voetje en pakken alles zorgvuldig in.${o.shipBy ? ` Je portret wordt uiterlijk ${day(o.shipBy)} verzonden.` : ''}</p></div>`;
+      break;
+    case 'geprint':
+      main = `<div class="card"><h3>Je portret is geprint</h3><p class="muted">We pakken het zorgvuldig in en versturen het binnenkort.</p></div>`;
+      break;
+    case 'verzonden':
+      main = `<div class="card"><h3>Je portret is onderweg</h3><p class="muted">Verzonden op ${day(o.shippedAt)}. Veel plezier ermee!</p>${o.tracking ? `<p>${/^https?:/.test(o.tracking) ? `<a href="${esc(o.tracking)}" rel="noopener">Volg je pakket</a>` : `Track &amp; trace: <b>${esc(o.tracking)}</b>`}</p>` : ''}</div>`;
+      break;
+    default:
+      main = `<div class="card"><h3>Deze bestelling is geannuleerd</h3><p class="muted">Vragen? Mail ons gerust.</p></div>`;
+  }
+  const canUpload = ['nieuw', 'betaald', 'aanpassen', 'proef'].includes(o.status);
+  const photos = `<div class="card"><h3>Jullie foto${o.photos.length === 1 ? '' : '’s'}</h3>
+    ${o.photos.length ? `<div class="thumbs">${o.photos.map(p => `<img src="${file(p.path)}" alt="${esc(p.name)}" loading="lazy">`).join('')}</div>` : `<p class="muted">We hebben nog geen foto van je ontvangen.</p>`}
+    ${canUpload && o.photos.length < 6 ? `<label class="drop" for="up"><b>${o.photos.length ? 'Nog een foto toevoegen' : 'Stuur je foto'}</b><span class="muted" style="font-size:14px">JPG, PNG of foto van je telefoon</span></label><input type="file" id="up" accept="image/*" multiple hidden><p id="upmsg" class="muted" hidden></p>` : ''}</div>`;
+  const c = o.config;
+  const details = `<div class="card"><h3>Je bestelling</h3><dl style="margin-top:10px">
+    <dt>Nummer</dt><dd>${esc(o.id)}</dd><dt>Portret</dt><dd>${esc(o.product)}</dd>
+    ${c.text ? `<dt>Voetje</dt><dd>“${esc(c.text)}”</dd>` : ''}${c.gift ? `<dt>Cadeau</dt><dd>Met cadeauverpakking${c.giftMsg ? ` · “${esc(c.giftMsg)}”` : ''}</dd>` : ''}
+    <dt>Totaal</dt><dd>${eur(o.price.total)}</dd></dl></div>`;
+  app.innerHTML = `<p class="muted" style="margin:0 0 6px">Bestelling ${esc(o.id)}</p><h1>${esc(o.statusLabel)}</h1>
+    ${o.demo ? '<p class="test">Testbestelling: de webshop is nog in de testfase, er is niet echt betaald.</p>' : ''}
+    ${steps}${main}${photos}${details}
+    <p class="muted" style="font-size:14px;margin-top:22px">Bewaar deze pagina: via deze link volg je je bestelling. Vragen? Beantwoord de bevestigingsmail.</p>`;
+  bind();
+}
+
+function bind() {
+  const err = document.getElementById('perr');
+  const fail = e => { if (err) { err.textContent = e.message; err.hidden = false; } };
+  document.getElementById('pay')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { location.href = (await post('/api/betalen', { id, t })).url; } catch (x) { fail(x); e.target.disabled = false; }
+  });
+  document.getElementById('ok')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { o = await post('/api/proef', { id, t, action: 'akkoord' }); draw(); scrollTo(0, 0); } catch (x) { fail(x); e.target.disabled = false; }
+  });
+  document.getElementById('change')?.addEventListener('click', () => { const f = document.getElementById('fb'); f.hidden = false; f.querySelector('textarea').focus(); });
+  document.getElementById('fb')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    try { o = await post('/api/proef', { id, t, action: 'aanpassen', message: document.getElementById('msg').value }); draw(); scrollTo(0, 0); } catch (x) { fail(x); }
+  });
+  document.getElementById('up')?.addEventListener('change', async e => {
+    const msg = document.getElementById('upmsg'); msg.hidden = false;
+    const files = [...e.target.files];
+    for (let i = 0; i < files.length; i++) {
+      msg.textContent = `Foto ${i + 1} van ${files.length} versturen…`;
+      try { await post('/api/foto', { id, t, ...(await shrink(files[i])) }); }
+      catch (x) { msg.textContent = x.message; return; }
+    }
+    load();
+  });
+}
+
+async function shrink(file, max = 2400) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Deze foto kunnen we niet openen. Probeer een JPG of PNG.')); im.src = URL.createObjectURL(file); }); }
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .88, blob;
+  do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 2_600_000 && q > .4);
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+  return { name: file.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data };
+}
+load();
+}
+</script>
+</body>
+</html>
