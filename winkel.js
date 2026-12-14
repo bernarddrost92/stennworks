@@ -151,7 +151,7 @@ document.querySelectorAll('.wood,.sw').forEach(b => b.addEventListener('click', 
 
 // ---------- foto's ----------
 function drawThumbs() {
-  $('thumbs').innerHTML = st.files.map((f, i) => `<span style="background-image:url(${f.url})"><button type="button" data-i="${i}" aria-label="Verwijder ${esc(f.file.name)}">×</button></span>`).join('');
+  $('thumbs').innerHTML = st.files.map((f, i) => `<span style="background-image:url(${f.url})" title="${esc(f.file.name)}">${fivIsHeic(f.file) ? '<small style="position:absolute;inset:auto 0 4px;text-align:center;font-size:10px">iPhone-foto</small>' : ''}<button type="button" data-i="${i}" aria-label="Verwijder ${esc(f.file.name)}">×</button></span>`).join('');
   $('fileName').textContent = st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''} gekozen · voeg er meer toe` : 'Kies of sleep je foto’s';
   render();
 }
@@ -170,40 +170,29 @@ const drop = $('drop');
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 
-// Verkleint een foto in de browser tot max. 2400 px (JPEG), zodat hij snel en veilig verstuurd kan worden.
-async function shrink(file, max = 2400) {
-  let bmp;
-  try { bmp = await createImageBitmap(file); }
-  catch {
-    bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Deze foto kunnen we niet openen. Probeer een JPG of PNG.')); im.src = URL.createObjectURL(file); });
-  }
-  const w = bmp.width, h = bmp.height, k = Math.min(1, max / Math.max(w, h));
-  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  let q = .88, blob;
-  do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 2_600_000 && q > .4);
-  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-  return { name: file.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data: b64 };
-}
-
 // ---------- voor/na-schuifbalk ----------
-const ba = $('ba'), rng = $('baRange');
-function setP(p) { p = Math.max(0, Math.min(100, p)); ba.style.setProperty('--p', p + '%'); rng.value = Math.round(p); }
+const ba = $('ba'), rng = { value: 50 };
+function setP(p) {
+  p = Math.max(0, Math.min(100, p)); ba.style.setProperty('--p', p + '%'); rng.value = Math.round(p);
+  ba.setAttribute('aria-valuenow', Math.round(p));
+  ba.setAttribute('aria-valuetext', p < 15 ? 'Vooral lijnportret' : p > 85 ? 'Vooral foto' : 'Half foto, half lijnportret');
+}
 let drag = false;
 const at = e => { const r = ba.getBoundingClientRect(); setP(((e.clientX - r.left) / r.width) * 100); };
 ba.addEventListener('pointerdown', e => { if (ba.classList.contains('static')) return; drag = true; ba.setPointerCapture(e.pointerId); at(e); });
 ba.addEventListener('pointermove', e => { if (drag) at(e); });
 ba.addEventListener('pointerup', () => (drag = false));
 ba.addEventListener('pointercancel', () => (drag = false));
-rng.addEventListener('input', () => setP(+rng.value));
 ba.tabIndex = 0;
 ba.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { setP(+rng.value - 5); e.preventDefault(); }
   if (e.key === 'ArrowRight') { setP(+rng.value + 5); e.preventDefault(); }
+  if (e.key === 'Home') { setP(0); e.preventDefault(); }
+  if (e.key === 'End') { setP(100); e.preventDefault(); }
 });
 function setTheme(t) {
   const d = themes[t];
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   const still = !!d.still;
   ba.classList.toggle('static', still);
   ba.querySelectorAll('.lb,.bar,.knob').forEach(el => (el.hidden = still));
@@ -289,7 +278,7 @@ $('form').addEventListener('submit', e => {
       });
       for (let i = 0; i < st.files.length; i++) {
         btn.textContent = `Foto ${i + 1} van ${st.files.length} versturen…`;
-        try { await post('/api/foto', { id: o.id, t: o.token, ...(await shrink(st.files[i].file)) }); }
+        try { await post('/api/foto', { id: o.id, t: o.token, ...(await fivShrink(st.files[i].file)) }); }
         catch (fe) { console.warn(fe); } // de klant kan de foto later alsnog sturen via de bestelpagina
       }
       btn.textContent = 'Naar betalen…';

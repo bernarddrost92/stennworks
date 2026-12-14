@@ -32,6 +32,7 @@ dt{color:var(--muted)}dd{margin:0}
 <main id="app"><p class="muted">Je bestelling wordt geladen…</p></main>
 <footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a><br><span data-bedrijf></span></footer>
 <script src="/bedrijf.js" defer></script>
+<script src="/foto-upload.js"></script>
 <script>
 {
 const q = new URLSearchParams(location.search), id = q.get('id'), t = q.get('t');
@@ -105,7 +106,7 @@ function draw() {
   const canUpload = ['nieuw', 'betaald', 'aanpassen', 'proef'].includes(o.status);
   const photos = `<div class="card"><h3>Jullie foto${o.photos.length === 1 ? '' : '’s'}</h3>
     ${o.photos.length ? `<div class="thumbs">${o.photos.map(p => `<img src="${file(p.path)}" alt="${esc(p.name)}" loading="lazy">`).join('')}</div>` : `<p class="muted">We hebben nog geen foto van je ontvangen.</p>`}
-    ${canUpload && o.photos.length < 6 ? `<label class="drop" for="up"><b>${o.photos.length ? 'Nog een foto toevoegen' : 'Stuur je foto'}</b><span class="muted" style="font-size:14px">JPG, PNG of foto van je telefoon</span></label><input type="file" id="up" accept="image/*" multiple hidden><p id="upmsg" class="muted" hidden></p>` : ''}</div>`;
+    ${canUpload && o.photos.length < 6 ? `<label class="drop" for="up"><b>${o.photos.length ? 'Nog een foto toevoegen' : 'Stuur je foto'}</b><span class="muted" style="font-size:14px">JPG, PNG of foto van je telefoon</span></label><input type="file" id="up" accept="image/*,.heic,.heif" multiple hidden><p id="upmsg" class="muted" hidden></p>` : ''}</div>`;
   const c = o.config;
   const details = `<div class="card"><h3>Je bestelling</h3><dl style="margin-top:10px">
     <dt>Nummer</dt><dd>${esc(o.id)}</dd><dt>Portret</dt><dd>${esc(o.product)}</dd>
@@ -150,25 +151,13 @@ function bind() {
     const files = [...e.target.files];
     for (let i = 0; i < files.length; i++) {
       msg.textContent = `Foto ${i + 1} van ${files.length} versturen…`;
-      try { await post('/api/foto', { id, t, ...(await shrink(files[i])) }); }
+      try { await post('/api/foto', { id, t, ...(await fivShrink(files[i])) }); }
       catch (x) { msg.textContent = x.message; return; }
     }
     load();
   });
 }
 
-async function shrink(file, max = 2400) {
-  let bmp;
-  try { bmp = await createImageBitmap(file); }
-  catch { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Deze foto kunnen we niet openen. Probeer een JPG of PNG.')); im.src = URL.createObjectURL(file); }); }
-  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  let q = .88, blob;
-  do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 2_600_000 && q > .4);
-  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-  return { name: file.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data };
-}
 load();
 }
 </script>

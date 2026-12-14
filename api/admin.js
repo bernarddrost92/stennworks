@@ -34,7 +34,7 @@ export const POST = handle(async req => {
         id: o.id, status: o.status, createdAt: o.createdAt, name: o.customer.name, total: o.price.total,
         kind: o.config.kind, size: o.config.size, color: o.config.color, format: o.config.format,
         slotWeek: o.slotWeek || o.plannedWeek, demo: !!o.demo, photos: (o.photos || []).length, shipBy: o.shipBy || null,
-        hasFeedback: o.status === 'aanpassen',
+        hasFeedback: o.status === 'aanpassen', paidAt: o.paidAt || null, lastProofAt: o.proofs?.at(-1)?.at || null, approvedAt: o.approvedAt || null,
       })),
       capacity: cap, settings: await getSettings(), messages: await messages(), statuses: STATUS, catalog: CATALOG,
     });

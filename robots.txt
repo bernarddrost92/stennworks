@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /beheer
 Disallow: /bestelling
 Disallow: /api/
+
+Sitemap: https://fotoinvorm.nl/sitemap.xml

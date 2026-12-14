@@ -11,6 +11,8 @@
 <meta property="og:image" content="https://fotoinvorm.vercel.app/img/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fotoinvorm.nl/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Foto in Vorm", "url": "https://fotoinvorm.nl", "logo": "https://fotoinvorm.vercel.app/logo.svg", "email": "info@fotoinvorm.nl"}, {"@type": "Product", "name": "3D-geprint lijnportret op maat", "description": "Van jullie foto maken we een open lijnportret, 3D-geprint op een houten-tint voetje met eigen tekst of als muurdecoratie. Voor gezinnen, huisdieren en zwangerschap.", "image": "https://fotoinvorm.vercel.app/img/og.jpg", "brand": {"@type": "Brand", "name": "Foto in Vorm"}, "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": "39.95", "highPrice": "109.95", "offerCount": "5", "availability": "https://schema.org/InStock"}}]}</script>
 <link rel="icon" href="logo.svg">
 <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
@@ -31,6 +33,7 @@ a{color:inherit}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:#fff}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px}.skip:focus{left:12px}
 .lead{color:var(--muted);font-size:17px;max-width:58ch;margin:16px 0 0}
 .kicker{color:var(--acc);font-weight:600;font-size:14px;margin:0 0 12px}
 .note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
@@ -38,6 +41,7 @@ a{color:inherit}
 </style>
 </head>
 <body>
+<a class="skip" href="#kleuren">Naar de inhoud</a>
 
 <style>
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -74,7 +78,7 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
 .h-top{grid-area:top}.h-img{grid-area:img;align-self:center}.h-rest{grid-area:rest;align-self:start}
 .seg{display:flex;background:var(--sand);border-radius:999px;padding:4px;margin-bottom:22px;gap:2px;width:max-content;max-width:100%}
 .seg button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;font:600 15px Manrope,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
-.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 #top h1{font-size:clamp(38px,5.6vw,70px);line-height:1.02}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 0;padding:0;list-style:none;font-size:14.5px}
@@ -109,22 +113,21 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
 <header id="top">
   <div class="wrap">
     <div class="h-top">
-      <div class="seg" role="tablist" aria-label="Kies een thema">
-        <button role="tab" type="button" data-t="familie" aria-selected="true">Familie</button>
-        <button role="tab" type="button" data-t="huisdier" aria-selected="false">Huisdier</button>
-        <button role="tab" type="button" data-t="zwanger" aria-selected="false">Zwangerschap</button>
+      <div class="seg" role="group" aria-label="Kies een thema">
+        <button type="button" data-t="familie" aria-pressed="true">Familie</button>
+        <button type="button" data-t="huisdier" aria-pressed="false">Huisdier</button>
+        <button type="button" data-t="zwanger" aria-pressed="false">Zwangerschap</button>
       </div>
       <p class="kicker">3D-geprint lijnportret op maat</p>
       <h1 data-m="h1">Jullie mooiste foto, <i>in vorm</i> gebracht.</h1>
     </div>
     <div class="h-img">
-      <div class="ba" id="ba">
+      <div class="ba" id="ba" role="slider" aria-label="Schuif tussen foto en lijnportret" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Half foto, half lijnportret">
         <img class="b" id="baFoto" src="img/pairB-foto.webp" alt="Originele foto van een gezin">
         <img class="a" id="baPortret" src="img/pairB-portret.webp" alt="Dezelfde foto als lijnportret">
         <span class="lb l">Foto</span><span class="lb r">Lijnportret</span>
         <span class="bar"></span>
         <span class="knob" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
-        <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Schuif tussen foto en lijnportret">
       </div>
       <p class="hint" id="baHint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>Schuif naar rechts voor de foto, naar links voor het lijnportret</p>
     </div>
@@ -325,7 +328,7 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
               <span class="ph" id="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span>
               <span><b id="fileName">Kies of sleep je foto’s</b><span>Iedereen goed in beeld, liefst van voren. Meerdere foto’s mag. Later sturen kan ook.</span></span>
             </label>
-            <input type="file" id="file" accept="image/*" multiple hidden>
+            <input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
             <div class="thumbs" id="thumbs"></div>
           </div>
         </details>
@@ -456,6 +459,7 @@ dialog::backdrop{background:#1d1b1866}
 <div class="mbar" id="mbar"><a class="btn ghost" href="#upload">Probeer met eigen foto</a><a class="btn" href="#ontwerp">Bestellen</a></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
+<script src="/foto-upload.js" defer></script>
 <script src="/winkel.js" defer></script>
 <script src="/bedrijf.js" defer></script>
 </body>

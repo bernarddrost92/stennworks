@@ -74,6 +74,7 @@ details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;backgroun
 </main>
 <dialog id="dlg"><div class="dlg" id="det"></div></dialog>
 
+<script src="/foto-upload.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -82,9 +83,10 @@ const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
 const dt = d => d ? new Date(d).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 const dd = d => d ? new Date(d).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
 const wk = k => k ? 'week ' + +k.split('-W')[1] : '–';
-let tok = localStorage.getItem('fivAdmin') || '', data, tab = 'todo', cur;
+let tok = localStorage.getItem('fivAdmin') || '', data, tab = 'plan', cur;
 
 const TABS = {
+  plan: ['Planning', null],
   todo: ['Te doen', o => ['betaald', 'aanpassen', 'goedgekeurd', 'geprint'].includes(o.status)],
   wait: ['Wacht op klant', o => o.status === 'proef'],
   open: ['Niet betaald', o => o.status === 'nieuw'],
@@ -129,12 +131,39 @@ async function refresh() {
 }
 function drawTabs() {
   $('tabs').innerHTML = Object.entries(TABS).map(([k, [name, f]]) => {
-    const n = f ? data.orders.filter(f).length : data.messages.length;
+    const n = k === 'plan' ? alerts().length : f ? data.orders.filter(f).length : data.messages.length;
     return `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${name} <span style="opacity:.6">${n}</span></button>`;
   }).join('');
   $('tabs').querySelectorAll('button').forEach(b => (b.onclick = () => { tab = b.dataset.k; drawTabs(); drawList(); }));
 }
+// Aandachtspunten: wat dreigt te laat te worden of blijft liggen
+const daysAgo = d => (Date.now() - new Date(d)) / 864e5;
+function alerts() {
+  const out = [];
+  for (const o of data.orders) {
+    if (o.status === 'proef' && o.lastProofAt && daysAgo(o.lastProofAt) >= 30) out.push([o, 'Proef staat al 30+ dagen open: neem contact op of annuleer volgens de voorwaarden']);
+    if (['goedgekeurd', 'geprint'].includes(o.status) && o.shipBy && new Date(o.shipBy) - Date.now() < 2 * 864e5) out.push([o, new Date(o.shipBy) < Date.now() ? 'Uiterste verzenddatum is voorbij!' : 'Moet binnen 2 dagen verzonden worden']);
+    if (o.status === 'betaald' && o.paidAt && daysAgo(o.paidAt) >= 2 && o.photos) out.push([o, 'Wacht al 2+ dagen op een proef']);
+    if (o.status === 'betaald' && !o.photos && o.paidAt && daysAgo(o.paidAt) >= 4) out.push([o, 'Nog steeds geen foto van de klant (herinnering is verstuurd)']);
+  }
+  return out;
+}
+function drawPlan() {
+  const al = alerts(), c = data.capacity;
+  const weeks = [...new Set(data.orders.filter(o => o.slotWeek && !['nieuw', 'geannuleerd', 'verzonden'].includes(o.status)).map(o => o.slotWeek))].sort();
+  const row = o => `<tr class="row" data-id="${o.id}" tabindex="0"><td><b>${o.id}</b>${o.demo ? ' <span class="pill">test</span>' : ''}</td><td>${esc(o.name)}</td><td><span class="pill ${o.status}">${esc(data.statuses[o.status])}</span></td><td>${NEXT[o.status] || ''}</td><td>${o.shipBy ? dd(o.shipBy) : '–'}</td></tr>`;
+  $('list').innerHTML = (al.length ? `<div class="card" style="border-color:#e8b9ab;background:#fdf3ef"><h3>Aandacht nodig</h3>${al.map(([o, t]) => `<p style="margin:8px 0"><a href="#${o.id}" data-open="${o.id}"><b>${o.id}</b></a> · ${esc(o.name)} · ${esc(t)}</p>`).join('')}</div>` : '<div class="card"><h3>Geen aandachtspunten</h3><p class="muted">Alles loopt op schema.</p></div>') +
+    (weeks.length ? weeks.map(w => {
+      const list = data.orders.filter(o => o.slotWeek === w && !['nieuw', 'geannuleerd', 'verzonden'].includes(o.status));
+      const per = c.perWeekCounts?.[w] || 0;
+      return `<h3 style="margin:22px 0 8px">${wk(w)}${w === c.week ? ' · deze week' : ''} <span class="muted" style="font:500 14px Manrope,sans-serif">${per} van ${c.perWeek} plekken</span></h3>
+        <table><thead><tr><th>Bestelling</th><th>Klant</th><th>Status</th><th>Volgende stap</th><th>Verzenden uiterlijk</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
+    }).join('') : '<p class="muted" style="margin-top:18px">Geen lopende bestellingen ingepland.</p>');
+  $('list').querySelectorAll('tr.row').forEach(r => { r.onclick = () => open(r.dataset.id); r.onkeydown = e => { if (e.key === 'Enter') open(r.dataset.id); }; });
+  $('list').querySelectorAll('[data-open]').forEach(a => (a.onclick = e => { e.preventDefault(); open(a.dataset.open); }));
+}
 function drawList() {
+  if (tab === 'plan') return drawPlan();
   if (tab === 'msgs') {
     $('list').innerHTML = data.messages.length ? data.messages.map(m => `<div class="msg"><b>${esc(m.name)}</b> · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a> <span class="muted" style="font-size:13px">· ${dt(m.at)}${m.mailed ? '' : ' · niet gemaild'}</span><p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.message)}</p></div>`).join('') : '<div class="card empty">Nog geen berichten.</div>';
     return;
@@ -252,20 +281,9 @@ function bindDetail() {
   $('sendProof') && ($('sendProof').onclick = async () => {
     const file = $('pf').files[0]; if (!file) { err.textContent = 'Kies eerst een afbeelding van de proef'; err.hidden = false; return; }
     $('pmsg').textContent = 'Uploaden…';
-    try { run({ do: 'proof', note: $('pn').value, ...(await shrink(file)) }, $('sendProof')); }
+    try { run({ do: 'proof', note: $('pn').value, ...(await fivShrink(file, 2000, true)) }, $('sendProof')); }
     catch (x) { err.textContent = x.message; err.hidden = false; }
   });
-}
-
-async function shrink(file, max = 2000) {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
-  let q = .9, blob;
-  do { blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .1; } while (blob.size > 2_600_000 && q > .4);
-  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-  return { type: 'image/jpeg', data };
 }
 
 if (tok) start().catch(() => logout()); else $('login').hidden = false;
