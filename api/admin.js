@@ -100,3 +100,14 @@ export const POST = handle(async req => {
   await saveOrder(o);
   return json({ order: o });
 });
+
+// Zelftest van de opslag (alleen beheer): schrijven, lezen, opsommen en weer verwijderen.
+export const GET = handle(async req => {
+  if (!isAdmin(req)) throw new HttpError('Log opnieuw in', 401);
+  const p = `selftest/${Date.now()}.json`, t0 = Date.now();
+  await putFile(p, JSON.stringify({ ok: true }), 'application/json');
+  const back = await readJSON(p);
+  const listed = (await listFiles('selftest/')).some(f => f.pathname === p);
+  await delFiles([p]);
+  return json({ write: true, read: back?.ok === true, list: listed, ms: Date.now() - t0, mail: !!process.env.SMTP_HOST, mollie: !!process.env.MOLLIE_API_KEY });
+});
