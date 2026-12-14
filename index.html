@@ -12,9 +12,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <style>
 :root{color-scheme:light;--bg:#fbfaf8;--sand:#f1ece4;--line:#e2d9cc;--ink:#1d1b18;--muted:#57504a;--acc:#7b5236;--acc2:#5d3c27;--warm:#f6e9dc;--ok:#4f6b4a}
 *{box-sizing:border-box;min-width:0}
@@ -397,7 +396,8 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
       <details id="contact">
         <summary>Contact en andere kleuren</summary>
         <div class="in">
-          <p style="margin:0 0 14px;color:var(--muted)">Een vraag, een speciale wens of een andere kleur in gedachten? Stuur ons een bericht, dan kijken we wat mogelijk is.</p>
+          <p style="margin:0 0 6px;color:var(--muted)">Een vraag, een speciale wens of een andere kleur in gedachten? Stuur ons een bericht, dan kijken we wat mogelijk is.</p>
+          <p style="margin:0 0 14px" data-contact>info@fotoinvorm.nl</p>
           <form id="contactForm" novalidate>
             <label for="cName">Naam</label><input class="field" id="cName" autocomplete="name">
             <label for="cMail">E-mailadres</label><input class="field" id="cMail" type="email" autocomplete="email">
@@ -429,7 +429,7 @@ footer .base{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;
     </div>
     <div><h4>Winkel</h4><ul><li><a href="#ontwerp">Stel je portret samen</a></li><li><a href="#kleuren">Kleuren</a></li><li><a href="#werkwijze">Werkwijze</a></li></ul></div>
     <div><h4>Service</h4><ul><li><a href="#meer" data-open="faq">Veelgestelde vragen</a></li><li><a href="#meer" data-open="contact">Contact</a></li><li><a href="/voorwaarden">Voorwaarden</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
-    <div class="base"><span>© 2026 Foto in Vorm · fotoinvorm.nl · KvK-nummer volgt</span><span><a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></span></div>
+    <div class="base"><span data-bedrijf>Foto in Vorm</span><span><a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></span></div>
   </div>
 </footer>
 
@@ -457,5 +457,6 @@ dialog::backdrop{background:#1d1b1866}
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
 <script src="/winkel.js" defer></script>
+<script src="/bedrijf.js" defer></script>
 </body>
 </html>

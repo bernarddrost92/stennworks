@@ -86,7 +86,9 @@ const faq = [
   ['Wat is het verschil tussen klein, groot en aan de muur?', 'Klein (ca. 15 cm) en groot (ca. 22 cm) staan op een voetje, in de vensterbank of op de kast. Aan de muur hang je het portret op als lijntekening, in een groter formaat.'],
   ['Tellen huisdieren mee als persoon?', 'Ja, een huisdier telt mee als één figuur.'],
   ['Kan ik een overleden dierbare of huisdier laten maken?', 'Zeker. Veel mensen maken zo een blijvende herinnering. Stuur een foto die jullie dierbaar is, dan gaan we er met zorg mee aan de slag.'],
-  ['Kan ik het terugsturen?', 'Omdat elk portret speciaal voor jou wordt gemaakt, kan het niet worden geruild of teruggestuurd. Daarom keur je altijd eerst de proef goed. Is er iets beschadigd bij aankomst? Dan lossen we het op.'],
+  ['Kan ik annuleren of het terugsturen?', 'Zolang je nog geen proef hebt gekregen, annuleer je kosteloos via de knop op je bestelpagina. Daarna is het portret maatwerk: er geldt dan geen bedenktijd en terugsturen kan niet. Daarom keur je altijd eerst de proef goed.'],
+  ['Wat als er iets mis is met mijn portret?', 'Je portret valt onder de wettelijke garantie. Is het beschadigd aangekomen of klopt het niet met de proef? Mail ons met een foto, dan maken we een nieuwe print of lossen we het op een andere manier op.'],
+  ['Waar leveren jullie?', 'We leveren in Nederland. Woon je ergens anders? Stuur ons een bericht, dan kijken we wat mogelijk is.'],
   ['Hoe kan ik betalen?', 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'],
 ];
 $('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
@@ -266,17 +268,17 @@ $('form').addEventListener('submit', e => {
       <div class="two"><div><label for="sr">Straat</label><input class="field" id="sr" autocomplete="address-line1" required></div><div><label for="pl">Plaats</label><input class="field" id="pl" autocomplete="address-level2" required></div></div>
       <label for="tel">Telefoon <span style="font-weight:400;color:var(--muted)">optioneel</span></label><input class="field" id="tel" type="tel" autocomplete="tel">
       <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-      <label class="check" style="margin-top:14px;font-weight:400"><input type="checkbox" id="agree"><span>Ik ga akkoord met de <a href="/voorwaarden" target="_blank">voorwaarden</a> en het <a href="/privacy" target="_blank">privacybeleid</a>. <em>Omdat het portret op maat wordt gemaakt, kan het niet worden teruggestuurd.</em></span></label>
+      <label class="check" style="margin-top:14px;font-weight:400"><input type="checkbox" id="agree"><span>Ik ga akkoord met de <a href="/voorwaarden" target="_blank">algemene voorwaarden</a> en het <a href="/privacy" target="_blank">privacybeleid</a>. <em>Je portret is maatwerk: er geldt geen bedenktijd en terugsturen kan niet. Annuleren is kosteloos zolang je nog geen proef hebt gekregen. De wettelijke garantie blijft gelden.</em></span></label>
       <p class="err" id="coErr" role="alert" hidden></p>
-      <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit" id="payBtn">Naar betalen</button></div>
-      <p class="note" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.</p>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit" id="payBtn">Bestellen en betalen</button></div>
+      <p class="note" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard. We leveren in Nederland, binnen 7 werkdagen na je akkoord op de proef.</p>
     </form>`;
   dlg.showModal();
   $('cancel').onclick = () => dlg.close();
   $('co').onsubmit = async ev => {
     ev.preventDefault();
     const err = $('coErr'), btn = $('payBtn');
-    const show = m => { err.textContent = m; err.hidden = false; btn.disabled = false; btn.textContent = 'Naar betalen'; };
+    const show = m => { err.textContent = m; err.hidden = false; btn.disabled = false; btn.textContent = 'Bestellen en betalen'; };
     err.hidden = true; btn.disabled = true;
     try {
       btn.textContent = 'Bestelling opslaan…';

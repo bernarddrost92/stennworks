@@ -1,0 +1,25 @@
+// Test de dagelijkse taak met nagebootste datums
+process.env.LOCAL_STORE = '/tmp/fiv-cron';
+const { saveOrder, loadOrder } = await import('../api/_lib/core.js');
+const { putFile, listFiles, writeVersion } = await import('../api/_lib/store.js');
+const { run } = await import('../api/dagelijks.js');
+const days = n => new Date(Date.now() - n * 864e5).toISOString();
+const base = { customer: { name: 'A B', email: 'a@b.nl' }, config: { kind: 'gezin', size: 's', color: 'eiken', format: 'v15' }, price: { total: 4490, size: 3995, format: 0, gift: 0, ship: 495 }, token: 'x', history: [], mails: [] };
+await saveOrder({ ...base, id: 'FIV-PROEF4', status: 'proef', createdAt: days(6), paidAt: days(6), proofs: [{ path: 'proofs/FIV-PROEF4/1.jpg', at: days(4) }], photos: [] });
+await saveOrder({ ...base, id: 'FIV-PROEF11', status: 'proef', createdAt: days(14), paidAt: days(14), proofs: [{ path: 'p', at: days(11) }], photos: [], reminders: { proof: [{ at: days(8), proof: 1 }] } });
+await saveOrder({ ...base, id: 'FIV-NOFOTO', status: 'betaald', createdAt: days(3), paidAt: days(3), photos: [], proofs: [] });
+await putFile('photos/FIV-SHIPPED/1.jpg', Buffer.alloc(3000), 'image/jpeg');
+await saveOrder({ ...base, id: 'FIV-SHIPPED', status: 'verzonden', createdAt: days(50), paidAt: days(50), shippedAt: days(31), photos: [{ path: 'photos/FIV-SHIPPED/1.jpg' }], proofs: [] });
+await saveOrder({ ...base, id: 'FIV-OUD', status: 'nieuw', createdAt: days(95), photos: [], proofs: [] });
+await saveOrder({ ...base, id: 'FIV-VERS', status: 'nieuw', createdAt: days(10), photos: [], proofs: [] });
+const r = await run('https://test');
+console.log(JSON.stringify(r));
+const ok = (n, c) => console.log(c ? '  ✓' : '  ✗', n);
+ok('herinnering 1 na 4 dagen', r.proefHerinnering.includes('FIV-PROEF4'));
+ok('herinnering 2 na 11 dagen', r.proefHerinnering.includes('FIV-PROEF11'));
+ok('foto-herinnering', r.fotoHerinnering.includes('FIV-NOFOTO'));
+ok("foto's gewist na verzending", r.fotosVerwijderd.includes('FIV-SHIPPED') && !(await listFiles('photos/FIV-SHIPPED/')).length);
+ok('oude onbetaalde weg', !(await loadOrder('FIV-OUD')));
+ok('verse onbetaalde blijft', !!(await loadOrder('FIV-VERS')));
+const again = await run('https://test');
+ok('tweede keer geen dubbele mails', !again.proefHerinnering.length && !again.fotoHerinnering.length);

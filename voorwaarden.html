@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algemene voorwaarden · Foto in Vorm</title>
 <link rel="icon" href="/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/pagina.css">
 <style>main p,main li{color:#3a3530} main h2{font-size:24px} .todo{background:#fff4d6;padding:0 4px;border-radius:4px}</style>
 </head>
@@ -13,38 +14,87 @@
 <div class="top"><div class="in"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a><a href="/" class="btn small ghost">Naar de winkel</a></div></div>
 <main>
 <h1>Algemene voorwaarden</h1>
-<p class="muted">Versie december 2026</p>
+<p class="muted">Versie 14 december 2026</p>
+
 <h2>1. Wie zijn wij</h2>
-<p><b>Foto in Vorm</b><br>KvK-nummer: <span class="todo">volgt</span> · btw-nummer: <span class="todo">volgt</span><br>Adres: <span class="todo">volgt</span><br>E-mail: <a href="mailto:info@fotoinvorm.nl">info@fotoinvorm.nl</a></p>
-<h2>2. Toepassing</h2>
-<p>Deze voorwaarden gelden voor elke bestelling via fotoinvorm.nl. Door te bestellen ga je hiermee akkoord.</p>
+<p><b data-b="naam">Foto in Vorm</b> (ingeschreven als <span data-b="kvkNaam">volgt</span>)<br>
+Adres: <span data-b="adres">volgt</span>, <span data-b="postcodePlaats">volgt</span><br>
+E-mail: <span data-b="email">info@fotoinvorm.nl</span> · Telefoon: <span data-b="telefoon">volgt</span><br>
+KvK-nummer: <span data-b="kvk">volgt</span> · Btw-nummer: <span data-b="btw">volgt</span></p>
+<p>Vragen of klachten? Mail of bel ons. We reageren binnen 2 werkdagen.</p>
+
+<h2>2. Wanneer gelden deze voorwaarden</h2>
+<p>Deze voorwaarden gelden voor elke bestelling via fotoinvorm.nl. Je ziet ze vóór je bestelt en je krijgt de link in je bevestigingsmail. Voor je bestelling geldt de versie die op het moment van bestellen op de site stond.</p>
+
 <h2>3. Het product</h2>
-<p>Wij maken op basis van jouw foto('s) een lijntekening en printen die in 3D van PLA, op een voetje of als muurdecoratie. Omdat elk portret met de hand wordt getekend en laag voor laag wordt geprint, kunnen kleine verschillen in kleur, lijndikte en afwerking voorkomen ten opzichte van de foto's op de website. Kleuren op een scherm kunnen afwijken van het echte materiaal.</p>
-<h2>4. Bestellen, prijzen en betalen</h2>
-<ul><li>Alle prijzen zijn in euro en inclusief btw. Verzendkosten staan duidelijk vermeld voordat je betaalt.</li>
-<li>Je betaalt vooraf via Mollie (iDEAL, Bancontact of creditcard). De overeenkomst komt tot stand zodra je betaling is ontvangen; je krijgt daarvan een bevestiging per e-mail.</li>
-<li>Wij nemen een beperkt aantal bestellingen per week aan. Is een week vol, dan plannen we je bestelling in de eerstvolgende week met plek; dat zie je vóór je betaalt.</li></ul>
-<h2>5. Digitale proef en akkoord</h2>
-<ul><li>Binnen 1–2 werkdagen na ontvangst van je betaling én je foto sturen we een digitale proef per e-mail.</li>
-<li>Je kunt kosteloos aanpassingen vragen aan de tekening, zolang die binnen de oorspronkelijke opdracht vallen (bijvoorbeeld een kapsel, kleding of houding). Een andere foto of andere personen gelden als een nieuwe opdracht.</li>
+<ul>
+<li>Wij tekenen op basis van jouw foto('s) een lijntekening en printen die in 3D van PLA, een plantaardig kunststof. Je kiest een voetje (klein, ca. 15 cm, of groot, ca. 22 cm) of een muurdecoratie (ca. 40 of 60 cm). Afmetingen zijn bij benadering.</li>
+<li>Elk portret wordt met de hand getekend en laag voor laag geprint. Kleine verschillen in kleur, lijndikte en afwerking ten opzichte van de foto's op de website zijn normaal. Kleuren op een scherm kunnen afwijken van het echte materiaal.</li>
+<li>Het portret is een decoratief object. Het is geen speelgoed en niet geschikt voor kleine kinderen. Zet het niet in de volle zon achter glas of op een verwarming: boven ca. 50 °C kan PLA vervormen.</li>
+</ul>
+
+<h2>4. Prijzen en betalen</h2>
+<ul>
+<li>Alle prijzen zijn in euro en inclusief btw. De verzendkosten en het totaalbedrag zie je vóórdat je op <b>Bestellen en betalen</b> klikt.</li>
+<li>Je betaalt vooraf via Mollie, met iDEAL, Bancontact of creditcard.</li>
+<li>Je bestelling is definitief zodra je betaling binnen is. Je krijgt dan direct een bevestiging per e-mail met een persoonlijke link naar je bestelling.</li>
+<li>Staat er een duidelijke vergissing in een prijs (bijvoorbeeld € 3,95 in plaats van € 39,95)? Dan hoeven we die prijs niet aan te houden. We nemen dan contact met je op en je mag kosteloos annuleren.</li>
+</ul>
+
+<h2>5. Planning</h2>
+<p>We maken maximaal een vast aantal portretten per week. Is een week vol, dan plannen we je bestelling in de eerstvolgende week met plek. Dat zie je vóórdat je betaalt.</p>
+
+<h2>6. Je foto, de digitale proef en je akkoord</h2>
+<ul>
+<li>Je stuurt je foto('s) mee bij het bestellen of later via je persoonlijke bestellink.</li>
+<li>Binnen 1–2 werkdagen nadat we je betaling én je foto hebben, sturen we je een digitale proef per e-mail.</li>
+<li>Je mag kosteloos aanpassingen vragen, zolang ze binnen dezelfde opdracht blijven, zoals een kapsel, kleding, houding of een detail. Een andere foto of andere personen zien we als een nieuwe opdracht. Daarover maken we eerst samen een afspraak.</li>
 <li>We printen pas nadat jij de proef hebt goedgekeurd. Na je akkoord is het ontwerp definitief.</li>
-<li>Reageer je niet op de proef, dan sturen we een herinnering. Blijft een reactie 30 dagen uit, dan mogen we de bestelling annuleren; je krijgt dan het betaalde bedrag terug, verminderd met € 15 voor het gemaakte ontwerp.</li></ul>
-<h2>6. Levering</h2>
-<p>We versturen je portret binnen 7 werkdagen na je akkoord naar het adres dat je opgaf. Dit is een streeftermijn. Lukt het niet binnen 30 dagen na je akkoord, dan mag je de bestelling kosteloos ontbinden. Het risico van beschadiging gaat over op het moment dat het pakket bij je wordt bezorgd.</p>
-<h2>7. Geen herroepingsrecht</h2>
-<p>Elk portret wordt speciaal voor jou gemaakt volgens jouw specificaties (jouw foto, jouw tekst). Daarom geldt het wettelijke herroepingsrecht van 14 dagen niet (artikel 6:230p, onder f, Burgerlijk Wetboek). Je kunt een portret dus niet retourneren omdat je van gedachten bent veranderd. Annuleren kan wel kosteloos zolang we nog niet aan je ontwerp zijn begonnen; mail ons dan zo snel mogelijk.</p>
-<h2>8. Schade en klachten</h2>
-<ul><li>Is je portret beschadigd aangekomen of klopt het niet met de goedgekeurde proef? Mail ons binnen 14 dagen na ontvangst, met een foto. Wij zorgen dan voor een passende oplossing, zoals een nieuwe print.</li>
-<li>Je wettelijke rechten blijven altijd van kracht. Komen we er samen niet uit, dan kun je je klacht ook voorleggen via het Europese ODR-platform: <a href="https://ec.europa.eu/consumers/odr" rel="noopener">ec.europa.eu/consumers/odr</a>.</li></ul>
-<h2>9. Jouw foto's en ons ontwerp</h2>
-<ul><li>Je verklaart dat je de foto's mag gebruiken en dat de personen op de foto akkoord zijn met het maken van het portret.</li>
-<li>We gebruiken je foto's alleen voor jouw bestelling. Lees hoe we ermee omgaan in ons <a href="/privacy">privacybeleid</a>.</li>
-<li>We tonen jouw portret alleen als voorbeeld op de website of sociale media als je daar uitdrukkelijk toestemming voor geeft.</li></ul>
-<h2>10. Aansprakelijkheid</h2>
-<p>Onze aansprakelijkheid is beperkt tot het bedrag van de betreffende bestelling, behalve bij opzet of grove schuld. Het portret is een decoratief object: niet geschikt als speelgoed voor jonge kinderen en niet bestand tegen hitte boven ca. 50 °C (bijvoorbeeld in direct zonlicht achter glas in de zomer of op een radiator).</p>
-<h2>11. Toepasselijk recht</h2>
-<p>Op deze voorwaarden is Nederlands recht van toepassing.</p>
+<li>Reageer je niet op de proef, dan sturen we na 3 en na 10 dagen een herinnering. Hebben we 30 dagen na de proef nog niets van je gehoord, dan mogen we de bestelling annuleren. Je krijgt dan het betaalde bedrag terug, min € 15 voor het ontwerp dat we al hebben gemaakt.</li>
+</ul>
+
+<h2>7. Annuleren</h2>
+<ul>
+<li>Zolang we je nog geen proef hebben gestuurd, kun je je bestelling <b>kosteloos annuleren</b> met de knop <b>Bestelling annuleren</b> op je persoonlijke bestelpagina, of door ons te mailen. Je krijgt direct een bevestiging en het volledige bedrag binnen 14 dagen terug.</li>
+<li>Nadat de proef is verstuurd, is het portret maatwerk dat speciaal voor jou wordt gemaakt. Annuleren kan dan niet meer, maar je kunt altijd aanpassingen vragen (zie artikel 6).</li>
+</ul>
+
+<h2>8. Geen bedenktijd (herroepingsrecht) bij maatwerk</h2>
+<p>Elk portret wordt speciaal voor jou gemaakt, volgens jouw specificaties: jouw foto, jouw tekst en jouw keuzes. Daarom geldt de wettelijke bedenktijd van 14 dagen niet (artikel 6:230p, onder f, Burgerlijk Wetboek). Je kunt een portret dus niet terugsturen omdat je van gedachten bent veranderd. Dit zeggen we ook duidelijk vóórdat je bestelt. Je wettelijke garantie (artikel 10) blijft gewoon gelden.</p>
+
+<h2>9. Levering</h2>
+<ul>
+<li>We leveren in Nederland. Woon je ergens anders? Neem dan contact met ons op.</li>
+<li>We versturen je portret binnen 7 werkdagen na je akkoord. Je krijgt een e-mail zodra het onderweg is.</li>
+<li>Lukt het ons niet om binnen 30 dagen na je akkoord te leveren, dan mag je de bestelling kosteloos ontbinden. Je krijgt dan alles terug wat je hebt betaald.</li>
+<li>Tot het pakket bij je is bezorgd, zijn wij verantwoordelijk voor verlies en schade.</li>
+</ul>
+
+<h2>10. Garantie en klachten</h2>
+<ul>
+<li>Je portret valt onder de <b>wettelijke garantie</b>: het moet zijn zoals afgesproken en de goedgekeurde proef, en het moet heel en bruikbaar aankomen.</li>
+<li>Is er iets mis, bijvoorbeeld schade bij aankomst of een verschil met de goedgekeurde proef? Meld het dan zo snel mogelijk nadat je het hebt ontdekt, het liefst met een foto. Een melding binnen 2 maanden na ontdekking is altijd op tijd.</li>
+<li>We lossen het kosteloos op: met een nieuwe print, herstel of, als dat niet lukt of niet redelijk is, met (gedeeltelijke) terugbetaling.</li>
+<li>Schade door verkeerd gebruik valt niet onder de garantie, bijvoorbeeld door een val, hitte of breken.</li>
+<li>We reageren binnen 2 werkdagen op een klacht en lossen hem binnen 14 dagen op. Lukt dat niet, dan laten we je weten wanneer het wel zover is.</li>
+</ul>
+
+<h2>11. Jouw foto's</h2>
+<ul>
+<li>Je verklaart dat je de foto's mag gebruiken en dat de mensen op de foto het goed vinden dat we er een portret van maken. Staan er kinderen op, dan geef je als ouder of verzorger toestemming, of je hebt die toestemming.</li>
+<li>We gebruiken je foto's alleen om jouw portret te maken. We delen ze met niemand en gebruiken ze niet om software of AI te trainen.</li>
+<li>We tonen jouw portret alleen als voorbeeld op de website of sociale media als jij daar vooraf uitdrukkelijk toestemming voor geeft.</li>
+<li>Hoe we je gegevens en foto's bewaren en wanneer we ze verwijderen, lees je in ons <a href="/privacy">privacybeleid</a>.</li>
+</ul>
+
+<h2>12. Aansprakelijkheid</h2>
+<p>We zijn aansprakelijk zoals de wet dat voorschrijft. Deze voorwaarden beperken je wettelijke rechten als consument nooit.</p>
+
+<h2>13. Geschillen</h2>
+<p>Op elke bestelling is Nederlands recht van toepassing. Komen we er samen niet uit, dan kun je naar de rechter bij jou in de buurt. We doen altijd eerst ons best om er samen uit te komen.</p>
+
 </main>
-<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></footer>
+<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a><br><span data-bedrijf></span></footer>
+<script src="/bedrijf.js" defer></script>
 </body>
 </html>

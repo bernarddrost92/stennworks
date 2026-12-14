@@ -13,3 +13,5 @@ v = await fetch(`${B}/api/bestelling?id=${o.id}&t=${o.token}`).then(r => r.json(
 console.log('na webhook:', v.status, v.paymentStatus, v.slotWeek, v.demo);
 const bad = await fetch(B + '/api/mollie-webhook', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'id=tr_bestaatniet' });
 console.log('onbekende betaling:', bad.status);
+const c = await post('annuleren', { id: o.id, t: o.token });
+console.log('annuleren + terugbetalen via Mollie:', c.status, JSON.stringify(c.refund));

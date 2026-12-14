@@ -1,6 +1,8 @@
 // E-mail via de mailserver van mijndomein (SMTP). Zolang die nog niet is ingesteld,
 // wordt de mail niet verstuurd maar wel bij de bestelling bewaard, zodat je in het beheer ziet wat er uit zou gaan.
 import { describe, eur, weekLabel } from './core.js';
+import bedrijf from '../../bedrijf.json' with { type: 'json' };
+const B = (k, d = 'volgt') => bedrijf[k] || d;
 
 const configured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 const FROM = () => process.env.MAIL_FROM || 'Foto in Vorm <info@fotoinvorm.nl>';
@@ -27,7 +29,7 @@ function layout(title, paras, button) {
 <div style="max-width:560px;margin:0 auto;background:#fbfaf8;border-radius:16px;padding:28px">
 <p style="font-family:Georgia,serif;font-size:22px;margin:0 0 18px">Foto <i style="color:#7b5236">in</i> Vorm</p>
 <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>${body}${btn}
-<p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>Foto in Vorm · fotoinvorm.nl</p>
+<p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>${esc(B('kvkNaam', B('naam')))} · ${esc(B('adres', ''))} ${esc(B('postcodePlaats', ''))} · ${esc(B('email'))}${bedrijf.telefoon ? ' · ' + esc(bedrijf.telefoon) : ''} · KvK ${esc(B('kvk'))} · <a href="https://fotoinvorm.nl/voorwaarden" style="color:#57504a">voorwaarden</a></p>
 </div></body></html>`;
 }
 const toText = html => html.replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g, '$2: $1').replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
@@ -56,6 +58,7 @@ export const mails = {
       summary(o),
       (o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder, dan kunnen we beginnen.'),
       `Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. We printen pas als jij akkoord bent.${o.slotWeek ? ` Je portret staat ingepland voor ${weekLabel(o.slotWeek)}.` : ''}`,
+      `<span style="font-size:13px;color:#57504a">Goed om te weten: zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a> (versie 14 december 2026).</span>`,
     ], { label: 'Bekijk je bestelling', url: link(base, o) }),
   }),
   paidShop: (o, base) => ({
@@ -97,6 +100,32 @@ export const mails = {
       o.tracking ? (/^https?:\/\//.test(o.tracking) ? `Volg je pakket: <a href="${esc(o.tracking)}">${esc(o.tracking)}</a>` : `Track &amp; trace-code: <b>${esc(o.tracking)}</b>`) : '',
       'Blij met het resultaat? We vinden het heel leuk als je een foto van het portret in jullie huis stuurt.',
     ].filter(Boolean), { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  cancelled: (o, base, refunded) => ({
+    to: o.customer.email, subject: `Je bestelling ${o.id} is geannuleerd`,
+    html: layout('Je bestelling is geannuleerd', [
+      `Hoi ${esc(o.customer.name.split(' ')[0])}, we hebben je annulering ontvangen. Je bestelling ${esc(o.id)} is geannuleerd.`,
+      o.paidAt ? (refunded ? `We hebben ${eur(o.refund?.amount ?? o.price.total)} teruggestort. Het staat binnen een paar werkdagen op je rekening.` : `Je krijgt ${eur(o.price.total)} binnen 14 dagen terug op je rekening.`) : 'Er was nog niets betaald, dus je hoeft verder niets te doen.',
+      'Jammer dat het deze keer niet doorgaat. Je bent altijd welkom voor een nieuw portret.',
+    ]),
+  }),
+  cancelledShop: (o, base) => ({
+    to: SHOP(), subject: `Geannuleerd door klant: ${o.id}`,
+    html: layout('Bestelling geannuleerd door de klant', [summary(o), o.paidAt ? (o.refund?.status === 'ok' ? 'Automatisch terugbetaald via Mollie.' : '<b>Let op: nog terugbetalen.</b> Doe dit in het beheer of in Mollie.') : 'Was nog niet betaald.'], { label: 'Open in het beheer', url: `${base}/beheer#${o.id}` }),
+  }),
+  remindProof: (o, base, n) => ({
+    to: o.customer.email, subject: `Je proef wacht nog op je reactie (${o.id})`,
+    html: layout('Je proef wacht op je', [
+      `Hoi ${esc(o.customer.name.split(' ')[0])}, ${n === 1 ? 'een paar dagen geleden' : 'alweer even geleden'} stuurden we je de digitale proef van jullie portret. We horen graag wat je ervan vindt.`,
+      'Klopt alles? Klik op <b>Akkoord</b>, dan gaan we printen. Wil je iets anders? Laat het ons weten via dezelfde pagina.',
+    ], { label: 'Bekijk je proef', url: link(base, o) }),
+  }),
+  remindPhoto: (o, base) => ({
+    to: o.customer.email, subject: `We hebben je foto nog nodig (${o.id})`,
+    html: layout('We hebben je foto nog nodig', [
+      `Hoi ${esc(o.customer.name.split(' ')[0])}, dank je voor je bestelling! Om jullie portret te kunnen tekenen, hebben we nog een foto van je nodig.`,
+      'Upload hem via de knop hieronder. Staan jullie op verschillende foto’s? Stuur ze dan allemaal mee.',
+    ], { label: 'Foto sturen', url: link(base, o) }),
   }),
   contact: (m) => ({
     to: SHOP(), replyTo: m.email, subject: `Bericht via de website van ${m.name}`,

@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Beheer · Foto in Vorm</title>
 <link rel="icon" href="/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/pagina.css">
 <style>
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
@@ -58,6 +59,7 @@ details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;backgroun
   <div id="dash" hidden>
     <h1>Bestellingen</h1>
     <div class="grid" id="stats"></div>
+    <div class="row2" style="justify-content:flex-end;margin-top:14px"><button class="btn small ghost" id="exp">Export voor de boekhouding (CSV)</button></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="list"></div>
     <div class="card" style="margin-top:26px">
@@ -147,6 +149,12 @@ function drawList() {
     <td class="hide-s">${wk(o.slotWeek)}</td><td class="hide-s">${eur(o.total)}</td></tr>`).join('')}</tbody></table>`;
   $('list').querySelectorAll('tr.row').forEach(r => { r.onclick = () => open(r.dataset.id); r.onkeydown = e => { if (e.key === 'Enter') open(r.dataset.id); }; });
 }
+$('exp').onclick = async () => {
+  const r = await fetch('/api/admin?do=export', { headers: { authorization: 'Bearer ' + tok } });
+  if (!r.ok) return alert('Export lukte niet');
+  const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+  a.href = url; a.download = `fotoinvorm-bestellingen-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+};
 $('setf').onsubmit = async e => {
   e.preventDefault();
   try { await api({ do: 'settings', perWeek: +$('per').value, paused: $('paused').checked }); $('setmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('setmsg').textContent = ''), 2000); }
@@ -202,13 +210,16 @@ function draw() {
     ${(o.notes || []).map(n => `<p style="margin:4px 0;font-size:14.5px"><span class="muted">${dt(n.at)}</span> · ${esc(n.text)}</p>`).join('')}
     <div class="row2"><input class="field" id="nt" placeholder="Interne notitie" style="flex:1"><button class="btn small ghost" id="addNote">Toevoegen</button></div>
     <h3 style="margin-top:20px">E-mails</h3>
-    ${(o.mails || []).map(m => `<details class="mail"><summary>${dt(m.at)} · ${esc(m.subject)} → ${esc(m.to)} ${m.sent ? '<span class="okmsg">verstuurd</span>' : `<span class="err">niet verstuurd${m.error ? ' (' + esc(m.error) + ')' : ''}</span>`}</summary><pre>${esc(m.text || '')}</pre></details>`).join('') || '<p class="muted">Nog geen e-mails.</p>'}
+    ${(o.mails || []).map((m, i) => `<details class="mail"><summary>${dt(m.at)} · ${esc(m.subject)} → ${esc(m.to)} ${m.sent ? '<span class="okmsg">verstuurd</span>' : `<span class="err">niet verstuurd${m.error ? ' (' + esc(m.error) + ')' : ''}</span>`}</summary><pre>${esc(m.text || '')}</pre>${m.to === o.customer.email ? `<button class="btn small ghost" data-resend="${i}" style="margin-top:6px">Opnieuw versturen</button>` : ''}</details>`).join('') || '<p class="muted">Nog geen e-mails.</p>'}
     <h3 style="margin-top:20px">Geschiedenis</h3>
     <ul class="log">${(o.history || []).map(h => `<li>${dt(h.at)} · ${esc(h.text)} <span style="opacity:.6">(${esc(h.by)})</span></li>`).join('')}</ul>
     <div class="row2" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">
       ${o.photos?.length ? `<button class="btn small ghost" id="delPh">Foto's van klant verwijderen</button>` : ''}
-      ${!['verzonden', 'geannuleerd'].includes(s) ? `<button class="btn small ghost" data-st="geannuleerd" data-confirm="Weet je zeker dat je deze bestelling wilt annuleren? Een terugbetaling doe je zelf in Mollie.">Annuleren</button>` : ''}
-    </div>`;
+      ${!['verzonden', 'geannuleerd'].includes(s) ? `<button class="btn small ghost" data-st="geannuleerd" data-confirm="Weet je zeker dat je deze bestelling wilt annuleren? Terugbetalen doe je daarna met de knop Terugbetalen.">Annuleren</button>` : ''}
+      ${o.paidAt && o.refund?.status !== 'ok' ? `<button class="btn small ghost" id="refundBtn">Terugbetalen…</button><button class="btn small ghost" id="markRef">Al handmatig terugbetaald</button>` : ''}
+      ${o.demo || s === 'nieuw' ? `<button class="btn small ghost" id="delOrder" style="color:var(--err);border-color:var(--err)">Bestelling verwijderen</button>` : ''}
+    </div>
+    ${o.refund ? `<p class="muted" style="font-size:13.5px">Terugbetaling: € ${(o.refund.amount / 100).toFixed(2).replace('.', ',')} · ${o.refund.status === 'ok' ? 'gedaan' : 'nog handmatig doen'}${o.refund.note ? ' · ' + esc(o.refund.note) : ''}</p>` : ''}`;
   bindDetail();
 }
 
@@ -225,6 +236,17 @@ function bindDetail() {
   }));
   $('addNote').onclick = () => $('nt').value.trim() && run({ do: 'note', text: $('nt').value }, $('addNote'));
   $('delPh') && ($('delPh').onclick = () => confirm("De foto's van de klant definitief verwijderen?") && run({ do: 'deletePhotos' }, $('delPh')));
+  $('det').querySelectorAll('[data-resend]').forEach(b => (b.onclick = () => run({ do: 'resend', index: +b.dataset.resend }, b)));
+  $('refundBtn') && ($('refundBtn').onclick = () => {
+    const v = prompt('Hoeveel terugbetalen? (leeg = alles: ' + (o.price.total / 100).toFixed(2).replace('.', ',') + ')', '');
+    if (v === null) return;
+    run({ do: 'refund', amount: v.trim() || undefined }, $('refundBtn'));
+  });
+  $('markRef') && ($('markRef').onclick = () => confirm('Markeren als terugbetaald?') && run({ do: 'markRefunded' }, $('markRef')));
+  $('delOrder') && ($('delOrder').onclick = async () => {
+    if (!confirm('Deze bestelling met foto’s en proeven definitief verwijderen?')) return;
+    try { await api({ do: 'delete', id: o.id }); $('dlg').close(); refresh(); } catch (x) { err.textContent = x.message; err.hidden = false; }
+  });
   $('copyAddr').onclick = () => navigator.clipboard.writeText(`${o.customer.name}\n${o.customer.street} ${o.customer.house}\n${o.customer.postcode} ${o.customer.city}`).then(() => ($('copyAddr').textContent = 'Gekopieerd'));
   $('copyLink').onclick = () => navigator.clipboard.writeText(cur.link).then(() => ($('copyLink').textContent = 'Gekopieerd'));
   $('sendProof') && ($('sendProof').onclick = async () => {

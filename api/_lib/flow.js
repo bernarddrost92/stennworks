@@ -57,3 +57,20 @@ export async function markPaid(o, base, note) {
   await saveOrder(o);
   return o;
 }
+
+// Terugbetalen via Mollie. Geeft { status: 'ok' | 'handmatig', ... } terug.
+export async function refund(o, amountCents, reason) {
+  const amount = Math.min(amountCents ?? o.price.total, o.price.total);
+  if (!o.paidAt) return { status: 'geen', amount: 0 };
+  if (o.demo || !mollieReady() || !o.payment?.id?.startsWith('tr_')) {
+    o.refund = { at: new Date().toISOString(), amount, status: o.demo ? 'ok' : 'handmatig', note: o.demo ? 'testbestelling' : 'Mollie niet gekoppeld' };
+    return o.refund;
+  }
+  try {
+    const r = await mollie(`/payments/${o.payment.id}/refunds`, { method: 'POST', body: JSON.stringify({ amount: { currency: 'EUR', value: (amount / 100).toFixed(2) }, description: reason?.slice(0, 140) || `Terugbetaling ${o.id}` }) });
+    o.refund = { at: new Date().toISOString(), amount, status: 'ok', id: r.id };
+  } catch (e) {
+    o.refund = { at: new Date().toISOString(), amount, status: 'handmatig', note: String(e.message).slice(0, 200) };
+  }
+  return o.refund;
+}

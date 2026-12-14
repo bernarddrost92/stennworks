@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Je bestelling · Foto in Vorm</title>
 <link rel="icon" href="/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/pagina.css">
 <style>
 .steps{display:flex;gap:4px;margin:22px 0 4px;list-style:none;padding:0}
@@ -29,7 +30,8 @@ dt{color:var(--muted)}dd{margin:0}
 <body>
 <div class="top"><div class="in"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a></div></div>
 <main id="app"><p class="muted">Je bestelling wordt geladen…</p></main>
-<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></footer>
+<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a><br><span data-bedrijf></span></footer>
+<script src="/bedrijf.js" defer></script>
 <script>
 {
 const q = new URLSearchParams(location.search), id = q.get('id'), t = q.get('t');
@@ -98,7 +100,7 @@ function draw() {
       main = `<div class="card"><h3>Je portret is onderweg</h3><p class="muted">Verzonden op ${day(o.shippedAt)}. Veel plezier ermee!</p>${o.tracking ? `<p>${/^https?:/.test(o.tracking) ? `<a href="${esc(o.tracking)}" rel="noopener">Volg je pakket</a>` : `Track &amp; trace: <b>${esc(o.tracking)}</b>`}</p>` : ''}</div>`;
       break;
     default:
-      main = `<div class="card"><h3>Deze bestelling is geannuleerd</h3><p class="muted">Vragen? Mail ons gerust.</p></div>`;
+      main = `<div class="card"><h3>Deze bestelling is geannuleerd</h3><p class="muted">${o.cancelledAt ? `Geannuleerd op ${day(o.cancelledAt)}. ` : ''}${o.refund ? (o.refund.status === 'ok' ? `We hebben ${eur(o.refund.amount)} teruggestort; het staat binnen een paar werkdagen op je rekening.` : `Je krijgt ${eur(o.refund.amount)} binnen 14 dagen terug.`) : ''} Je hebt hierover ook een bevestiging per e-mail gekregen.</p></div>`;
   }
   const canUpload = ['nieuw', 'betaald', 'aanpassen', 'proef'].includes(o.status);
   const photos = `<div class="card"><h3>Jullie foto${o.photos.length === 1 ? '' : '’s'}</h3>
@@ -112,6 +114,10 @@ function draw() {
   app.innerHTML = `<p class="muted" style="margin:0 0 6px">Bestelling ${esc(o.id)}</p><h1>${esc(o.statusLabel)}</h1>
     ${o.demo ? '<p class="test">Testbestelling: de webshop is nog in de testfase, er is niet echt betaald.</p>' : ''}
     ${steps}${main}${photos}${details}
+    ${o.canCancel ? `<div class="card"><h3>Bestelling annuleren</h3><p class="muted">Zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren${o.paidAt ? '; je krijgt het volledige bedrag terug' : ''}.</p>
+      <div class="acts"><button class="btn ghost" id="cancelBtn">Bestelling annuleren</button></div>
+      <div id="cancelConfirm" hidden><p><b>Weet je het zeker?</b> Je bestelling ${esc(o.id)} wordt dan geannuleerd.</p><div class="acts"><button class="btn" id="cancelYes">Ja, annuleer mijn bestelling</button><button class="btn ghost" id="cancelNo">Nee, terug</button></div></div>
+      <p class="err" id="cerr" hidden></p></div>` : ''}
     <p class="muted" style="font-size:14px;margin-top:22px">Bewaar deze pagina: via deze link volg je je bestelling. Vragen? Beantwoord de bevestigingsmail.</p>`;
   bind();
 }
@@ -126,6 +132,13 @@ function bind() {
   document.getElementById('ok')?.addEventListener('click', async e => {
     e.target.disabled = true;
     try { o = await post('/api/proef', { id, t, action: 'akkoord' }); draw(); scrollTo(0, 0); } catch (x) { fail(x); e.target.disabled = false; }
+  });
+  document.getElementById('cancelBtn')?.addEventListener('click', e => { e.target.hidden = true; document.getElementById('cancelConfirm').hidden = false; });
+  document.getElementById('cancelNo')?.addEventListener('click', () => { document.getElementById('cancelConfirm').hidden = true; document.getElementById('cancelBtn').hidden = false; });
+  document.getElementById('cancelYes')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { o = await post('/api/annuleren', { id, t }); draw(); scrollTo(0, 0); }
+    catch (x) { const c = document.getElementById('cerr'); c.textContent = x.message; c.hidden = false; e.target.disabled = false; }
   });
   document.getElementById('change')?.addEventListener('click', () => { const f = document.getElementById('fb'); f.hidden = false; f.querySelector('textarea').focus(); });
   document.getElementById('fb')?.addEventListener('submit', async e => {

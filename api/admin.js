@@ -1,5 +1,5 @@
 import { CATALOG, HttpError, STATUS, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
-import { markPaid } from './_lib/flow.js';
+import { markPaid, refund } from './_lib/flow.js';
 import { mails, send } from './_lib/mail.js';
 import { delFiles, listFiles, putFile, readJSON } from './_lib/store.js';
 
@@ -95,6 +95,37 @@ export const POST = handle(async req => {
       o.slotWeek = b.week; log(o, 'Ingepland in ' + b.week, by);
       break;
     }
+    case 'refund': {
+      if (!o.paidAt) throw new HttpError('Deze bestelling is niet betaald');
+      if (o.refund?.status === 'ok') throw new HttpError('Hier is al terugbetaald');
+      const cents = b.amount ? Math.round(+String(b.amount).replace(',', '.') * 100) : o.price.total;
+      if (!(cents > 0 && cents <= o.price.total)) throw new HttpError('Ongeldig bedrag');
+      const r = await refund(o, cents, clean(b.reason, 140) || `Terugbetaling ${o.id}`);
+      log(o, `Terugbetaling ${(cents / 100).toFixed(2)}: ${r.status === 'ok' ? 'gelukt' : 'handmatig doen (' + (r.note || '') + ')'}`, by);
+      if (r.status !== 'ok') { await saveOrder(o); throw new HttpError('Automatisch terugbetalen lukte niet: doe het in Mollie. ' + (r.note || '')); }
+      break;
+    }
+    case 'markRefunded': { // handmatig terugbetaald in Mollie of per bank
+      o.refund = { at: new Date().toISOString(), amount: o.price.total, status: 'ok', note: 'handmatig' };
+      log(o, 'Gemarkeerd als terugbetaald (handmatig)', by);
+      break;
+    }
+    case 'resend': {
+      const m = (o.mails || [])[+b.index];
+      if (!m) throw new HttpError('Mail niet gevonden');
+      const kinds = { 'Bedankt voor': mails.paidCustomer, 'Je digitale proef': mails.proof, 'Je portret is onderweg': mails.shipped, 'Akkoord ontvangen': mails.approvedCustomer, 'Je bestelling': mails.cancelled, 'Je proef wacht': mails.remindProof, 'We hebben je foto': mails.remindPhoto };
+      const key = Object.keys(kinds).find(k => m.subject.startsWith(k));
+      if (!key || m.to !== o.customer.email) throw new HttpError('Deze mail kan niet opnieuw worden verstuurd');
+      const r = await send(o, kinds[key](o, base, o.refund?.status === 'ok'));
+      log(o, `Mail opnieuw verstuurd: ${m.subject} (${r.sent ? 'gelukt' : r.error})`, by);
+      break;
+    }
+    case 'delete': { // alleen testbestellingen en nooit betaalde bestellingen
+      if (!o.demo && o.status !== 'nieuw') throw new HttpError('Alleen testbestellingen en onbetaalde bestellingen kun je verwijderen');
+      const files = [...await listFiles(`orders/${o.id}/`), ...await listFiles(`photos/${o.id}/`), ...await listFiles(`proofs/${o.id}/`)];
+      await delFiles(files.map(f => f.pathname));
+      return json({ deleted: true });
+    }
     default: throw new HttpError('Onbekende actie');
   }
   await saveOrder(o);
@@ -104,6 +135,7 @@ export const POST = handle(async req => {
 // Zelftest van de opslag (alleen beheer): schrijven, lezen, opsommen en weer verwijderen.
 export const GET = handle(async req => {
   if (!isAdmin(req)) throw new HttpError('Log opnieuw in', 401);
+  if (new URL(req.url).searchParams.get('do') === 'export') return exportCsv();
   const p = `selftest/${Date.now()}.json`, t0 = Date.now();
   await putFile(p, JSON.stringify({ ok: true }), 'application/json');
   const back = await readJSON(p);
@@ -111,3 +143,19 @@ export const GET = handle(async req => {
   await delFiles([p]);
   return json({ write: true, read: back?.ok === true, list: listed, ms: Date.now() - t0, mail: !!process.env.SMTP_HOST, mollie: !!process.env.MOLLIE_API_KEY });
 });
+
+// Export voor de boekhouding: alle betaalde bestellingen (ook geannuleerde, met terugbetaling)
+async function exportCsv() {
+  const rows = (await listOrders()).filter(o => o.paidAt && !o.demo).sort((a, b) => (a.paidAt < b.paidAt ? -1 : 1));
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const money = c => (c / 100).toFixed(2).replace('.', ',');
+  const head = ['Bestelnummer', 'Betaald op', 'Status', 'Klant', 'E-mail', 'Postcode', 'Portret', 'Product', 'Verzending', 'Cadeau', 'Totaal incl. btw', 'Btw 21% (in totaal)', 'Terugbetaald', 'Betaalmethode', 'Mollie-id'];
+  const lines = rows.map(o => {
+    const refunded = o.refund?.status === 'ok' ? o.refund.amount : 0;
+    const net = o.price.total - refunded;
+    return [o.id, o.paidAt.slice(0, 10), o.status, o.customer.name, o.customer.email, o.customer.postcode, CATALOG.kinds[o.config.kind] + ', ' + CATALOG.sizes[o.config.size][0],
+      money(o.price.size + o.price.format), money(o.price.ship), money(o.price.gift), money(o.price.total), money(Math.round(net - net / 1.21)), money(refunded), o.payment?.method || '', o.payment?.id || ''].map(q).join(';');
+  });
+  const csv = '\ufeff' + [head.map(q).join(';'), ...lines].join('\r\n');
+  return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="fotoinvorm-bestellingen-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store' } });
+}

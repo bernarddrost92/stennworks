@@ -134,6 +134,8 @@ export function publicView(o) {
     feedback: o.feedback || null, approvedAt: o.approvedAt || null, shipBy: o.shipBy || null,
     tracking: o.tracking || null, shippedAt: o.shippedAt || null,
     paymentStatus: o.payment?.status || null,
+    cancelledAt: o.cancelledAt || null, refund: o.refund ? { status: o.refund.status, amount: o.refund.amount } : null,
+    canCancel: ['nieuw', 'betaald'].includes(o.status) && !(o.proofs || []).length,
   };
 }
 

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacybeleid · Foto in Vorm</title>
 <link rel="icon" href="/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/pagina.css">
 <style>main p,main li{color:#3a3530} main h2{font-size:24px} .todo{background:#fff4d6;padding:0 4px;border-radius:4px}</style>
 </head>
@@ -13,25 +14,57 @@
 <div class="top"><div class="in"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33V17a12 12 0 0 1 24 0v16"/><circle cx="16.5" cy="17.5" r="3.4"/><circle cx="24" cy="15.5" r="3.8"/><path d="M10.5 33c0-5 2.6-8.3 6-8.3s4.4 2 4.9 3.4M18.6 33c.4-6 2.7-10.5 5.4-10.5S29.5 27 29.5 33"/><path d="M5 34.5h30" stroke="var(--acc)" stroke-width="2.6"/></svg><b>Foto <i>in</i> Vorm</b></a><a href="/" class="btn small ghost">Naar de winkel</a></div></div>
 <main>
 <h1>Privacybeleid</h1>
-<p class="muted">Versie december 2026</p>
-<p>Bij Foto in Vorm werk je met ons met iets persoonlijks: jullie foto. Daar gaan we zorgvuldig mee om.</p>
+<p class="muted">Versie 14 december 2026</p>
+<p>Bij Foto in Vorm vertrouw je ons iets persoonlijks toe: jullie foto. Daar gaan we zorgvuldig mee om. Hieronder lees je welke gegevens we gebruiken, waarvoor, en hoe lang we ze bewaren.</p>
+
 <h2>Wie is verantwoordelijk</h2>
-<p><b>Foto in Vorm</b><br>KvK-nummer: <span class="todo">volgt</span> · btw-nummer: <span class="todo">volgt</span><br>Adres: <span class="todo">volgt</span><br>E-mail: <a href="mailto:info@fotoinvorm.nl">info@fotoinvorm.nl</a></p>
-<h2>Welke gegevens we gebruiken en waarom</h2>
-<ul><li><b>Bestelgegevens</b> (naam, e-mailadres, adres, eventueel telefoonnummer, je keuzes): om je bestelling te maken, je te mailen over de proef en het pakket te versturen. Grondslag: uitvoering van de overeenkomst.</li>
-<li><b>Jullie foto's</b>: alleen om de lijntekening van jullie portret te maken. We gebruiken ze nergens anders voor en geven ze niet aan anderen.</li>
-<li><b>Betaalgegevens</b>: je betaalt via Mollie. Wij zien alleen of en hoe er betaald is, niet je bank- of kaartgegevens.</li>
-<li><b>Berichten</b> via het contactformulier: om je vraag te beantwoorden.</li>
-<li>We gebruiken geen trackingcookies en geen advertentienetwerken.</li></ul>
+<p><b data-b="naam">Foto in Vorm</b> (ingeschreven als <span data-b="kvkNaam">volgt</span>)<br>
+Adres: <span data-b="adres">volgt</span>, <span data-b="postcodePlaats">volgt</span><br>
+E-mail: <span data-b="email">info@fotoinvorm.nl</span> · Telefoon: <span data-b="telefoon">volgt</span><br>
+KvK-nummer: <span data-b="kvk">volgt</span> · Btw-nummer: <span data-b="btw">volgt</span></p>
+
+<h2>Welke gegevens we gebruiken, en waarom</h2>
+<ul>
+<li><b>Bestelgegevens</b>: naam, e-mailadres, bezorgadres, eventueel je telefoonnummer, en wat je bestelt. Die hebben we nodig om je portret te maken, je de proef te mailen en het pakket te bezorgen. Grondslag: uitvoering van de overeenkomst.</li>
+<li><b>Jullie foto's</b>: alleen om de lijntekening van jullie portret te maken. Niet voor iets anders, niet voor reclame en niet om software of AI te trainen. Alleen wij hebben er toegang toe.</li>
+<li><b>Betaalgegevens</b>: je betaalt via Mollie. Wij zien alleen óf en hoe er is betaald, niet je bank- of kaartgegevens.</li>
+<li><b>Berichten</b> via het contactformulier of per e-mail: om je vraag te beantwoorden. Grondslag: ons gerechtvaardigd belang om je te helpen.</li>
+<li><b>Boekhouding</b>: bestel- en betaalgegevens, omdat de wet ons verplicht een administratie te bewaren. Grondslag: wettelijke plicht.</li>
+</ul>
+<p>We sturen je alleen e-mails over je eigen bestelling: bevestiging, proef, herinnering en verzending. We sturen geen nieuwsbrief of reclame zonder dat je daar zelf om hebt gevraagd.</p>
+
 <h2>Hoe lang we gegevens bewaren</h2>
-<ul><li>Foto's die je ons stuurt, worden uiterlijk 6 maanden na het uploaden automatisch verwijderd; vaak al eerder, zodra je portret is verzonden. Wil je dat we ze direct verwijderen? Mail ons.</li>
-<li>De digitale proef bewaren we maximaal 1 jaar, zodat we je kunnen helpen bij een nabestelling.</li>
-<li>Bestel- en factuurgegevens bewaren we 7 jaar, omdat de wet (Belastingdienst) dat verplicht.</li></ul>
-<h2>Waar je gegevens staan</h2>
-<p>De website draait bij Vercel; bestellingen en foto's worden opgeslagen op hun servers in Frankfurt (EU). Betalingen lopen via Mollie (Nederland), e-mail via onze e-mailprovider Mijndomein (Nederland). Deze partijen verwerken gegevens alleen in onze opdracht en volgens de AVG. Foto's zijn privé opgeslagen en alleen zichtbaar via jouw persoonlijke bestellink en voor ons.</p>
+<ul>
+<li><b>Foto's</b> die je stuurt, verwijderen we automatisch 30 dagen nadat je portret is verzonden, en in elk geval uiterlijk 6 maanden na het uploaden. Wil je dat we ze eerder verwijderen? Mail ons.</li>
+<li><b>De digitale proef</b> bewaren we maximaal 1 jaar, zodat we je kunnen helpen als je later nog een portret wilt nabestellen.</li>
+<li><b>Bestellingen die nooit zijn betaald</b> verwijderen we na 3 maanden, samen met de foto's.</li>
+<li><b>Bestel- en betaalgegevens</b> van betaalde bestellingen bewaren we 7 jaar, omdat de belastingwet dat verplicht.</li>
+<li><b>Berichten</b> via het contactformulier bewaren we maximaal 1 jaar.</li>
+</ul>
+
+<h2>Wie je gegevens nog meer verwerken</h2>
+<ul>
+<li><b>Vercel Inc.</b> (Verenigde Staten) host de website. Bestellingen en foto's staan op hun servers in Frankfurt (Duitsland) en zijn alleen toegankelijk via jouw persoonlijke bestellink en voor ons. Vercel is gecertificeerd onder het EU-VS Data Privacy Framework en heeft daarnaast de standaardafspraken van de EU (Standard Contractual Clauses).</li>
+<li><b>Mollie B.V.</b> (Nederland) verwerkt de betalingen.</li>
+<li><b>Mijndomein</b> (Nederland) verzorgt onze e-mail.</li>
+<li><b>De vervoerder</b> krijgt je naam en bezorgadres om het pakket te kunnen bezorgen.</li>
+</ul>
+<p>Deze partijen gebruiken je gegevens alleen voor deze taken. We verkopen je gegevens nooit.</p>
+
+<h2>Cookies en meten</h2>
+<p>We gebruiken geen trackingcookies, geen advertentienetwerken en geen analysediensten. De lettertypen staan op onze eigen server, dus er gaat bij het bezoeken van de site niets naar Google of andere partijen. Je hoeft daarom ook nergens toestemming voor te geven.</p>
+
+<h2>Beveiliging</h2>
+<p>De website gebruikt een beveiligde verbinding (https). Foto's en bestellingen zijn privé opgeslagen. Iedere bestelling heeft een eigen, lange persoonlijke link. Deel die link niet met anderen.</p>
+
 <h2>Jouw rechten</h2>
-<p>Je mag je gegevens altijd inzien, laten verbeteren of laten verwijderen (behalve wat we wettelijk moeten bewaren). Mail ons daarvoor via <a href="mailto:info@fotoinvorm.nl">info@fotoinvorm.nl</a>. Ben je niet tevreden over hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
+<p>Je mag je gegevens altijd inzien, laten verbeteren of laten verwijderen, behalve wat we wettelijk moeten bewaren. Je mag ook bezwaar maken of je gegevens laten overdragen. Mail ons via <span data-b="email">info@fotoinvorm.nl</span>; we reageren binnen een maand. Ben je niet tevreden over hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de <a href="https://autoriteitpersoonsgegevens.nl" rel="noopener">Autoriteit Persoonsgegevens</a>.</p>
+
+<h2>Wijzigingen</h2>
+<p>Passen we dit privacybeleid aan, dan zie je dat aan de datum bovenaan. Bij een grote wijziging laten we het bestaande klanten weten.</p>
+
 </main>
-<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a></footer>
+<footer><a href="/">fotoinvorm.nl</a> · <a href="/voorwaarden">Voorwaarden</a> · <a href="/privacy">Privacy</a><br><span data-bedrijf></span></footer>
+<script src="/bedrijf.js" defer></script>
 </body>
 </html>
