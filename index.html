@@ -476,6 +476,7 @@ footer .base{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));box-shadow:0 30px 80px #00000040;color:var(--ink)}
 dialog::backdrop{background:#1d1b1866}
 #welkom{width:min(440px,calc(100% - 24px))}
+#welkomClose{border-radius:50%;width:40px;height:40px}
 .dlg{padding:26px}
 .dlg h3{font-size:30px;margin-bottom:6px}
 .dlg label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
@@ -494,7 +495,7 @@ dialog::backdrop{background:#1d1b1866}
   <h3 id="welkomT" style="font-size:34px"><span data-pct>10%</span> korting op je eerste portret</h3>
   <p class="lead" style="margin:12px auto 18px">Gebruik deze code bij het afrekenen<span data-first>, geldig op je eerste bestelling</span>.</p>
   <p style="margin:0 0 18px"><span data-code style="display:inline-block;border:1.5px dashed var(--acc);border-radius:12px;padding:10px 18px;font:600 20px Manrope,sans-serif;letter-spacing:.08em">WELKOM10</span></p>
-  <button type="button" class="btn" id="welkomUse" style="width:100%">Gebruik de code</button>
+  <button type="button" class="btn" id="welkomUse" style="width:100%" autofocus>Gebruik de code</button>
 </div></dialog>
 
 <script src="/foto-upload.js" defer></script>
