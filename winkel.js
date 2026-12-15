@@ -35,7 +35,7 @@ const formats = [
 // Voorbeelden in het schuifje bovenaan (eerste = gezin; wordt jullie eigen gezinsfoto)
 const examples = [
   { foto: 'gezin-foto', portret: 'gezin-portret', alt: 'een gezin van vier bij de kerstboom', cap: 'Gezin van vier' },
-  { foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond', cap: 'Met de hond erbij' },
+  { foto: 'gezin2-foto', portret: 'gezin2-portret', alt: 'een gezin van vier op een kleed bij de kerstboom', cap: 'Samen bij de kerstboom' },
   { still: 'kleinkinderen', alt: 'acht kleinkinderen op een voetje met de tekst Kleinkinderen, met de originele foto erbij', cap: 'Alle kleinkinderen · voor opa en oma' },
 ];
 const ship = 4.95, gift = 3.95, freeFrom = 60;
