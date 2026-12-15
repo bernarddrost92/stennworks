@@ -31,3 +31,5 @@ label.l{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
 .test{background:#fff4d6;border:1px solid #ecd9a0;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:14px}
 footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);text-align:center;font-size:13.5px;color:var(--muted)}
 footer a{color:var(--muted)}
+
+.lgimg{height:44px;width:auto;display:block}

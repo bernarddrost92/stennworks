@@ -27,7 +27,7 @@ function layout(title, paras, button) {
   const btn = button ? `<p style="margin:22px 0"><a href="${esc(button.url)}" style="background:#1d1b18;color:#fff;text-decoration:none;padding:13px 22px;border-radius:999px;font-weight:600;display:inline-block">${esc(button.label)}</a></p>` : '';
   return `<!doctype html><html lang="nl"><body style="margin:0;background:#f1ece4;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1d1b18;line-height:1.55;font-size:15px">
 <div style="max-width:560px;margin:0 auto;background:#fbfaf8;border-radius:16px;padding:28px">
-<p style="font-family:Georgia,serif;font-size:22px;margin:0 0 18px">Foto <i style="color:#7b5236">in</i> Vorm</p>
+<p style="margin:0 0 18px"><img src="https://fotoinvorm.nl/img/logo-mail.png" alt="Foto in Vorm" width="77" height="60" style="display:block;height:60px;width:auto;border:0"></p>
 <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>${body}${btn}
 <p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>${esc(B('kvkNaam', B('naam')))} · ${esc(B('adres', ''))}, ${esc(B('postcodePlaats', ''))} · ${esc(B('email'))}${bedrijf.telefoon ? ' · ' + esc(bedrijf.telefoon) : bedrijf.instagram ? ' · Instagram @' + esc(bedrijf.instagram) : ''}${bedrijf.kvk ? ' · KvK ' + esc(bedrijf.kvk) : ''} · <a href="https://fotoinvorm.nl/voorwaarden" style="color:#57504a">voorwaarden</a></p>
 </div></body></html>`;
