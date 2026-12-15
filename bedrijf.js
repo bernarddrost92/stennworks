@@ -8,6 +8,7 @@ fetch('/bedrijf.json').then(r => r.json()).then(b => {
   document.querySelectorAll('[data-bedrijf]').forEach(el => {
     el.innerHTML = [esc(b.kvkNaam || b.naam), b.adres ? esc(b.adres + ', ' + (b.postcodePlaats || '')) : 'adres volgt', mail, tel, b.kvk ? 'KvK ' + esc(b.kvk) : '', b.btw ? 'btw ' + esc(b.btw) : ''].filter(Boolean).join(' · ');
   });
-  document.querySelectorAll('[data-contact]').forEach(el => { el.innerHTML = [mail, tel].filter(Boolean).join(' · '); });
+  const dm = b.instagram ? `<a href="https://ig.me/m/${esc(b.instagram)}" rel="noopener">DM via Instagram</a>` : '';
+  document.querySelectorAll('[data-contact]').forEach(el => { el.innerHTML = [mail, b.telefoon ? tel : '', dm].filter(Boolean).join(' · '); });
   document.querySelectorAll('[data-b-opt]').forEach(el => { el.hidden = !b[el.dataset.bOpt]; });
 }).catch(() => {});
