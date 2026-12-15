@@ -2,10 +2,11 @@
   "_uitleg": "Bedrijfsgegevens. Vul hier in wat Tommy stuurt; de hele site en de e-mails nemen het over. Leeg laten = 'volgt'.",
   "naam": "Foto in Vorm",
   "kvkNaam": "",
-  "adres": "",
-  "postcodePlaats": "",
+  "adres": "Keetweg 5",
+  "postcodePlaats": "8181 RB Heerde",
   "telefoon": "",
   "email": "info@fotoinvorm.nl",
   "kvk": "",
-  "btw": ""
+  "btw": "",
+  "instagram": "fotoinvorm"
 }

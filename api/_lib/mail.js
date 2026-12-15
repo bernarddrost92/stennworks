@@ -29,7 +29,7 @@ function layout(title, paras, button) {
 <div style="max-width:560px;margin:0 auto;background:#fbfaf8;border-radius:16px;padding:28px">
 <p style="font-family:Georgia,serif;font-size:22px;margin:0 0 18px">Foto <i style="color:#7b5236">in</i> Vorm</p>
 <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">${esc(title)}</h1>${body}${btn}
-<p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>${esc(B('kvkNaam', B('naam')))} · ${esc(B('adres', ''))} ${esc(B('postcodePlaats', ''))} · ${esc(B('email'))}${bedrijf.telefoon ? ' · ' + esc(bedrijf.telefoon) : ''} · KvK ${esc(B('kvk'))} · <a href="https://fotoinvorm.nl/voorwaarden" style="color:#57504a">voorwaarden</a></p>
+<p style="margin:26px 0 0;font-size:13px;color:#57504a">Vragen? Beantwoord deze mail gewoon, dan helpen we je verder.<br>${esc(B('kvkNaam', B('naam')))} · ${esc(B('adres', ''))}, ${esc(B('postcodePlaats', ''))} · ${esc(B('email'))}${bedrijf.telefoon ? ' · ' + esc(bedrijf.telefoon) : bedrijf.instagram ? ' · Instagram @' + esc(bedrijf.instagram) : ''}${bedrijf.kvk ? ' · KvK ' + esc(bedrijf.kvk) : ''} · <a href="https://fotoinvorm.nl/voorwaarden" style="color:#57504a">voorwaarden</a></p>
 </div></body></html>`;
 }
 const toText = html => html.replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g, '$2: $1').replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
