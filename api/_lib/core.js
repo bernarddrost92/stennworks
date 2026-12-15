@@ -8,14 +8,16 @@ export const CATALOG = {
   sizes: { s: ['1–4 personen', 3995], l: ['5–6 personen', 5495], xl: ['7–8 personen', 5995, 'alleenGroot'] },
   moments: { geboorte: 'Geboorte', trouwdag: 'Trouwdag', huis: 'Nieuw huis', ouders: 'Moeder- of Vaderdag', opaoma: 'Voor opa en oma', herinnering: 'In herinnering' },
   colors: { eiken: 'Eiken', teak: 'Teak', kersen: 'Kersen', walnoot: 'Walnoot', zwart: 'Zwart', wit: 'Wit' },
-  formats: { v15: ['Klein, op een voetje (ca. 15 cm)', 0], v22: ['Groot, op een voetje (ca. 22 cm)', 500], m40: ['Aan de muur (ca. 40 cm)', 2500], m60: ['Aan de muur, groot (ca. 60 cm)', 5000] },
+  formats: { v15: ['Klein, op een voetje (ca. 15 cm)', 0], v22: ['Groot, op een voetje (ca. 22 cm)', 500] },
   gift: 395, ship: 495, freeFrom: 6000,
 };
 
-export function priceOf(c) {
+// Korting (percentage) gaat over het portret en de cadeauverpakking, niet over de verzending.
+export function priceOf(c, discountPct = 0, code = '') {
   const size = CATALOG.sizes[c.size][1], format = CATALOG.formats[c.format][1], gift = c.gift ? CATALOG.gift : 0;
-  const sub = size + format + gift, ship = sub >= CATALOG.freeFrom ? 0 : CATALOG.ship;
-  return { size, format, gift, ship, total: sub + ship };
+  const goods = size + format + gift, discount = Math.round(goods * discountPct / 100);
+  const sub = goods - discount, ship = sub >= CATALOG.freeFrom ? 0 : CATALOG.ship;
+  return { size, format, gift, discount, code: discount ? code : '', ship, total: sub + ship };
 }
 export const eur = cents => '€ ' + (cents / 100).toFixed(2).replace('.', ',');
 
@@ -141,8 +143,23 @@ export function publicView(o) {
 }
 
 // ---------- instellingen en capaciteit ----------
+export const DEFAULT_DISCOUNT = { active: true, code: 'WELKOM10', percent: 10, firstOnly: true };
 export async function getSettings() {
-  return { perWeek: 10, paused: false, ...(await readLatest('settings/') || {}) };
+  const s = { perWeek: 10, paused: false, ...(await readLatest('settings/') || {}) };
+  s.discount = { ...DEFAULT_DISCOUNT, ...(s.discount || {}) };
+  return s;
+}
+// Controleert een kortingscode. Geeft het percentage terug of gooit een nette foutmelding.
+export async function checkCode(code, email, settings) {
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return 0;
+  const d = (settings || await getSettings()).discount;
+  if (!d.active || code !== d.code.toUpperCase()) throw new HttpError('Deze kortingscode is niet (meer) geldig');
+  if (d.firstOnly && email) {
+    const used = (await listOrders()).some(o => !o.demo && o.paidAt && o.customer?.email === email.toLowerCase());
+    if (used) throw new HttpError('Deze kortingscode geldt alleen voor je eerste bestelling');
+  }
+  return d.percent;
 }
 export async function saveSettings(s) { await writeVersion('settings/', s); }
 

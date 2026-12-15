@@ -69,6 +69,14 @@ details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;backgroun
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paused"> Tijdelijk geen bestellingen aannemen</label>
         <button class="btn small">Opslaan</button><span id="setmsg" class="okmsg"></span>
       </form>
+      <h3 style="margin-top:18px">Welkomstkorting</h3>
+      <form id="disf" class="row2">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dAct"> Aan (met pop-up op de site)</label>
+        <label for="dCode">Code</label><input class="field" id="dCode" style="width:140px;text-transform:uppercase">
+        <label for="dPct">Korting %</label><input class="field" id="dPct" type="number" min="1" max="50" style="width:80px">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dFirst"> Alleen eerste bestelling</label>
+        <button class="btn small">Opslaan</button><span id="dmsg" class="okmsg"></span>
+      </form>
     </div>
   </div>
 </main>
@@ -127,6 +135,7 @@ async function refresh() {
     <div class="stat"><b>${data.orders.filter(o => o.status === 'proef').length}</b><span>proeven wachten op de klant</span></div>
     <div class="stat"><b>${eur(omzet)}</b><span>omzet ${esc(c.weekLabel)}</span></div>`;
   $('per').value = data.settings.perWeek; $('paused').checked = !!data.settings.paused;
+  const dsc = data.settings.discount || {}; $('dAct').checked = !!dsc.active; $('dCode').value = dsc.code || ''; $('dPct').value = dsc.percent || 10; $('dFirst').checked = !!dsc.firstOnly;
   drawTabs(); drawList();
 }
 function drawTabs() {
@@ -184,6 +193,11 @@ $('exp').onclick = async () => {
   const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
   a.href = url; a.download = `fotoinvorm-bestellingen-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
 };
+$('disf').onsubmit = async e => {
+  e.preventDefault();
+  try { await api({ do: 'settings', perWeek: data.settings.perWeek, paused: data.settings.paused, discount: { active: $('dAct').checked, code: $('dCode').value, percent: +$('dPct').value, firstOnly: $('dFirst').checked } }); $('dmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('dmsg').textContent = ''), 2000); }
+  catch (x) { $('dmsg').textContent = x.message; }
+};
 $('setf').onsubmit = async e => {
   e.preventDefault();
   try { await api({ do: 'settings', perWeek: +$('per').value, paused: $('paused').checked }); $('setmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('setmsg').textContent = ''), 2000); }
@@ -208,7 +222,7 @@ function draw() {
       <textarea class="field" id="pn" placeholder="Toelichting voor de klant (optioneel)" style="margin-top:8px;min-height:60px"></textarea>
       <div class="row2"><button class="btn small" id="sendProof">Proef uploaden en klant mailen</button><span id="pmsg" class="muted"></span></div></div>` : '';
   const step = {
-    nieuw: `<button class="btn small ghost" data-st="betaald">Handmatig op betaald zetten</button>`,
+    nieuw: `<input class="field" id="pl" placeholder="Plak hier de Tikkie-link" value="${esc(o.payment?.link || '')}" style="max-width:340px"><button class="btn small ghost" id="sendPl">${o.payment?.link ? 'Opnieuw mailen' : 'Betaalverzoek mailen'}</button><button class="btn small" data-st="betaald">Betaald</button>`,
     goedgekeurd: `<button class="btn small" data-st="geprint">Geprint</button>`,
     geprint: `<input class="field" id="tt" placeholder="Track & trace-code of link" style="max-width:320px"><button class="btn small" data-st="verzonden">Verzonden, klant mailen</button>`,
   }[s] || '';
@@ -224,7 +238,7 @@ function draw() {
         <dt>Voetje</dt><dd>${c.text ? '“' + esc(c.text) + '”' : '–'}</dd>${c.moment ? `<dt>Moment</dt><dd>${esc(data.catalog.moments?.[c.moment] || c.moment)}</dd>` : ''}
         ${c.note ? `<dt>Wensen</dt><dd>${esc(c.note)}</dd>` : ''}
         <dt>Cadeau</dt><dd>${c.gift ? 'ja' + (c.giftMsg ? ' · kaartje: “' + esc(c.giftMsg) + '”' : '') : 'nee'}</dd>
-        <dt>Bedrag</dt><dd>${eur(o.price.total)} ${o.payment?.method ? '· ' + esc(o.payment.method) : ''}</dd>
+        <dt>Bedrag</dt><dd>${eur(o.price.total)} ${o.price.discount ? `(korting ${esc(o.price.code)} − ${eur(o.price.discount)})` : ''} ${o.payment?.method ? '· ' + esc(o.payment.method) : ''}</dd>
         <dt>Week</dt><dd>${wk(o.slotWeek || o.plannedWeek)}</dd></dl></div>
       <div><h3>Klant</h3><dl>
         <dt>Naam</dt><dd>${esc(k.name)}</dd><dt>E-mail</dt><dd><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></dd>
@@ -265,6 +279,7 @@ function bindDetail() {
   }));
   $('addNote').onclick = () => $('nt').value.trim() && run({ do: 'note', text: $('nt').value }, $('addNote'));
   $('delPh') && ($('delPh').onclick = () => confirm("De foto's van de klant definitief verwijderen?") && run({ do: 'deletePhotos' }, $('delPh')));
+  $('sendPl') && ($('sendPl').onclick = () => run({ do: 'payLink', url: $('pl').value.trim() }, $('sendPl')));
   $('det').querySelectorAll('[data-resend]').forEach(b => (b.onclick = () => run({ do: 'resend', index: +b.dataset.resend }, b)));
   $('refundBtn') && ($('refundBtn').onclick = () => {
     const v = prompt('Hoeveel terugbetalen? (leeg = alles: ' + (o.price.total / 100).toFixed(2).replace('.', ',') + ')', '');

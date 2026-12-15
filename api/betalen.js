@@ -1,5 +1,6 @@
 import { HttpError, body, handle, json, loadForCustomer, log, saveOrder, siteUrl } from './_lib/core.js';
-import { createPayment, demoMode, markPaid, mollieReady, syncPayment } from './_lib/flow.js';
+import { createPayment, demoMode, markPaid, mollieReady, payMode, syncPayment } from './_lib/flow.js';
+import { mails, send } from './_lib/mail.js';
 
 export const POST = handle(async req => {
   const b = await body(req, 10_000);
@@ -14,6 +15,16 @@ export const POST = handle(async req => {
     log(o, `Betaling gestart (${p.id})`, 'klant');
     await saveOrder(o);
     return json({ url: p.checkoutUrl });
+  }
+  if (payMode() === 'betaalverzoek') {
+    if (!o.requestNotified) {
+      o.requestNotified = new Date().toISOString();
+      log(o, 'Bestelling geplaatst, wacht op betaalverzoek', 'klant');
+      await send(o, mails.orderReceived(o, base));
+      await send(o, mails.newOrderShop(o, base));
+      await saveOrder(o);
+    }
+    return json({ url: page + '&geplaatst=1' });
   }
   if (demoMode()) {
     o.payment = { id: 'demo-' + Date.now(), status: 'paid', method: 'test' };

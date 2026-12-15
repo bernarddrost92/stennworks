@@ -96,4 +96,16 @@ let d = await fetch(BASE + '/api/dagelijks');
 t('dagelijkse taak zonder sleutel geweigerd', d.status === 401);
 d = await fetch(BASE + '/api/dagelijks?proef=1', { headers: A });
 t('dagelijkse taak (proefdraai) werkt', (await d.json()).ok === true);
+// kortingscode
+r = await api('bestelling', { config: { ...cfg, gift: false }, customer: cust, agree: true, code: 'welkom10' });
+let v = await api(`bestelling?id=${r.j.id}&t=${r.j.token}`);
+t('kortingscode 10% (44,95 → 40,46 + 4,95)', v.j.price?.discount === 450 && v.j.price.total === 4495 - 450 + 495, JSON.stringify(v.j.price));
+r = await api('bestelling', { config: cfg, customer: cust, agree: true, code: 'NEP' });
+t('foute code geweigerd', r.s === 400 && /kortingscode/.test(r.j.error));
+r = await api('bestelling', { config: { ...cfg, format: 'm40' }, customer: cust, agree: true });
+t('muurdecoratie bestaat niet meer', r.s === 400);
+r = await api('admin', { do: 'settings', perWeek: 10, paused: false, discount: { active: false, code: 'WELKOM10', percent: 10, firstOnly: true } }, A);
+r = await api('capaciteit');
+t('korting uitzetten verbergt pop-up', r.j.discount === null);
+await api('admin', { do: 'settings', perWeek: 10, paused: false, discount: { active: true, code: 'WELKOM10', percent: 10, firstOnly: true } }, A);
 console.log(`\n${ok} goed, ${bad} fout`); process.exit(bad ? 1 : 0);

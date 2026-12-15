@@ -1,5 +1,5 @@
-import { CATALOG, HttpError, capacity, clean, handle, json, body, loadForCustomer, log, newOrderId, priceOf, publicView, randomToken, saveOrder, siteUrl } from './_lib/core.js';
-import { demoMode, mollieReady, syncPayment } from './_lib/flow.js';
+import { CATALOG, HttpError, capacity, checkCode, clean, handle, json, body, loadForCustomer, log, newOrderId, priceOf, publicView, randomToken, saveOrder, siteUrl } from './_lib/core.js';
+import { demoMode, payMode, syncPayment } from './_lib/flow.js';
 
 const pick = (v, obj, name) => { if (!(v in obj)) throw new HttpError(`Kies een geldige ${name}`); return v; };
 
@@ -29,13 +29,17 @@ export const POST = handle(async req => {
   if (!customer.house) throw new HttpError('Vul je huisnummer in');
   if (!customer.street || !customer.city) throw new HttpError('Vul je straat en woonplaats in');
   if (!b.agree) throw new HttpError('Ga akkoord met de voorwaarden om te bestellen');
-  if (!mollieReady() && !demoMode()) throw new HttpError('Bestellen is nog niet geopend. Probeer het binnenkort opnieuw.', 503);
+  const mode = payMode();
+  if (mode === 'gesloten') throw new HttpError('Bestellen is nog niet geopend. Probeer het binnenkort opnieuw.', 503);
+  if (mode === 'betaalverzoek' && customer.phone.replace(/\D/g, '').length < 10) throw new HttpError('Vul je telefoonnummer in, dan sturen we je het betaalverzoek');
+  const code = clean(b.code, 30).toUpperCase();
+  const pct = await checkCode(code, customer.email);
   const cap = await capacity();
   if (cap.paused) throw new HttpError('We nemen tijdelijk geen bestellingen aan. Stuur ons gerust een bericht.', 503);
 
   const o = {
     id: newOrderId(), token: randomToken(), createdAt: new Date().toISOString(), status: 'nieuw',
-    demo: demoMode(), config, customer, price: priceOf(config),
+    demo: demoMode(), payMode: mode, config, customer, price: priceOf(config, pct, code),
     photos: [], proofs: [], notes: [], mails: [], history: [], plannedWeek: cap.firstFreeWeek,
   };
   log(o, 'Bestelling aangemaakt', 'klant');
@@ -48,5 +52,5 @@ export const GET = handle(async req => {
   const u = new URL(req.url);
   const o = await loadForCustomer(u.searchParams.get('id'), u.searchParams.get('t'));
   if (o.status === 'nieuw') await syncPayment(o, siteUrl(req)).catch(e => console.error(e));
-  return json(publicView(o));
+  return json({ ...publicView(o), payMode: o.payMode || payMode(), payLink: o.payment?.link || null });
 });

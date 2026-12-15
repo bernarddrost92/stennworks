@@ -69,6 +69,8 @@ function draw() {
     case 'nieuw':
       main = q.get('betaald') && polls < 10
         ? `<div class="card"><h3>We verwerken je betaling…</h3><p class="muted">Een moment geduld, deze pagina ververst vanzelf.</p></div>`
+        : o.payMode === 'betaalverzoek'
+        ? `<div class="card"><h3>${o.payLink ? 'Je betaalverzoek staat klaar' : 'We sturen je een betaalverzoek'}</h3><p class="muted">${o.payLink ? 'Betaal via de knop hieronder. Zodra het geld binnen is, gaan we aan de slag.' : 'Dank je voor je bestelling! Binnen 1 werkdag krijg je een betaalverzoek (Tikkie) via e-mail of WhatsApp. Zodra je hebt betaald, gaan we aan de slag.'}</p>${o.payLink ? `<div class="acts"><a class="btn" href="${esc(o.payLink)}" rel="noopener">Betaal ${eur(o.price.total)}</a></div>` : ''}</div>`
         : `<div class="card"><h3>Je bestelling is nog niet betaald</h3><p class="muted">${o.paymentStatus === 'canceled' ? 'Je hebt de betaling afgebroken.' : o.paymentStatus === 'expired' || o.paymentStatus === 'failed' ? 'De betaling is niet gelukt.' : 'Rond je betaling af, dan gaan we aan de slag.'}</p>
            <div class="acts"><button class="btn" id="pay">Nu betalen · ${eur(o.price.total)}</button></div><p class="err" id="perr" hidden></p></div>`;
       break;
@@ -111,7 +113,7 @@ function draw() {
   const details = `<div class="card"><h3>Je bestelling</h3><dl style="margin-top:10px">
     <dt>Nummer</dt><dd>${esc(o.id)}</dd><dt>Portret</dt><dd>${esc(o.product)}</dd>
     ${c.text ? `<dt>Voetje</dt><dd>“${esc(c.text)}”</dd>` : ''}${c.gift ? `<dt>Cadeau</dt><dd>Met cadeauverpakking${c.giftMsg ? ` · “${esc(c.giftMsg)}”` : ''}</dd>` : ''}
-    <dt>Totaal</dt><dd>${eur(o.price.total)}</dd></dl></div>`;
+    ${o.price.discount ? `<dt>Korting</dt><dd>${esc(o.price.code)}: − ${eur(o.price.discount)}</dd>` : ''}<dt>Totaal</dt><dd>${eur(o.price.total)}</dd></dl></div>`;
   app.innerHTML = `<p class="muted" style="margin:0 0 6px">Bestelling ${esc(o.id)}</p><h1>${esc(o.statusLabel)}</h1>
     ${o.demo ? '<p class="test">Testbestelling: de webshop is nog in de testfase, er is niet echt betaald.</p>' : ''}
     ${steps}${main}${photos}${details}

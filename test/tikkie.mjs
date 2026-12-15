@@ -1,0 +1,21 @@
+// Betaalverzoek-modus (zonder Mollie)
+const B = 'http://localhost:3303';
+const api = async (p, d, h = {}) => { const r = await fetch(B + '/api/' + p, d === undefined ? { headers: h } : { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(d) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+const ok = (n, c, x = '') => console.log(c ? '  ✓' : '  ✗', n, c ? '' : x);
+const cfg = { kind: 'portret', size: 's', color: 'teak', format: 'v15' };
+const cust = { name: 'Tik Kie', email: 'tik@kie.nl', street: 'S', house: '1', postcode: '8181AB', city: 'H' };
+let r = await api('capaciteit'); ok('modus = betaalverzoek', r.j.payMode === 'betaalverzoek' && r.j.test === false, JSON.stringify(r.j));
+r = await api('bestelling', { config: cfg, customer: cust, agree: true }); ok('telefoon verplicht', r.s === 400 && /telefoon/.test(r.j.error));
+r = await api('bestelling', { config: cfg, customer: { ...cust, phone: '06 12345678' }, agree: true, code: 'WELKOM10' });
+const { id, token } = r.j;
+r = await api('betalen', { id, t: token }); ok('plaatsen geeft bestelpagina', r.j.url?.includes('geplaatst=1'));
+r = await api(`bestelling?id=${id}&t=${token}`); ok('wacht op betaalverzoek', r.j.status === 'nieuw' && r.j.payMode === 'betaalverzoek' && !r.j.payLink);
+const A = { authorization: 'Bearer ' + (await api('admin', { do: 'login', password: 't' })).j.token };
+r = await api('admin', { do: 'payLink', id, url: 'tikkie.me/x' }, A); ok('foute link geweigerd', r.s === 400);
+r = await api('admin', { do: 'payLink', id, url: 'https://tikkie.me/pay/abc123' }, A); ok('tikkie-link gekoppeld + mail', r.j.order?.payment?.link && r.j.order.mails.some(m => m.subject.startsWith('Betaalverzoek')));
+r = await api(`bestelling?id=${id}&t=${token}`); ok('klant ziet betaalknop', r.j.payLink === 'https://tikkie.me/pay/abc123');
+r = await api('admin', { do: 'status', id, status: 'betaald' }, A); ok('handmatig betaald', r.j.order?.status === 'betaald' && r.j.order.slotWeek);
+r = await api('bestelling', { config: cfg, customer: { ...cust, phone: '0612345678' }, agree: true, code: 'WELKOM10' });
+ok('welkomstcode niet twee keer', r.s === 400 && /eerste/.test(r.j.error), JSON.stringify(r.j));
+const ex = await (await fetch(B + '/api/admin?do=export', { headers: A })).text();
+ok('export bevat korting', ex.includes(id) && ex.includes('WELKOM10'));

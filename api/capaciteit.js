@@ -1,8 +1,9 @@
-import { capacity, handle, json } from './_lib/core.js';
-import { demoMode } from './_lib/flow.js';
+import { capacity, getSettings, handle, json } from './_lib/core.js';
+import { demoMode, payMode } from './_lib/flow.js';
 
 export const GET = handle(async () => {
-  const c = await capacity();
-  return json({ perWeek: c.perWeek, used: c.used, free: c.free, week: c.weekLabel, paused: c.paused, firstFreeLabel: c.firstFreeLabel, full: c.free === 0, test: demoMode() },
+  const c = await capacity(), d = (await getSettings()).discount;
+  return json({ perWeek: c.perWeek, used: c.used, free: c.free, week: c.weekLabel, paused: c.paused, firstFreeLabel: c.firstFreeLabel, full: c.free === 0, test: demoMode(), payMode: payMode(),
+    discount: d.active ? { code: d.code, percent: d.percent, firstOnly: d.firstOnly } : null },
     200, { 'cache-control': 'public, max-age=0, s-maxage=20' });
 });

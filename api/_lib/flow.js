@@ -4,7 +4,9 @@ import { mails, send } from './mail.js';
 
 const MOLLIE = process.env.MOLLIE_API_BASE || 'https://api.mollie.com/v2'; // alleen voor tests aan te passen
 export const mollieReady = () => !!process.env.MOLLIE_API_KEY;
-export const demoMode = () => process.env.DEMO_MODE === '1' && !mollieReady();
+export const demoMode = () => process.env.DEMO_MODE === '1' && !mollieReady() && process.env.PAYMENT_MODE !== 'betaalverzoek';
+// Hoe er betaald wordt: 'mollie' (iDEAL e.d.), 'betaalverzoek' (Tikkie handmatig), 'demo' (test) of 'gesloten'
+export const payMode = () => mollieReady() ? 'mollie' : process.env.PAYMENT_MODE === 'betaalverzoek' ? 'betaalverzoek' : demoMode() ? 'demo' : 'gesloten';
 
 async function mollie(path, init = {}) {
   const r = await fetch(MOLLIE + path, {

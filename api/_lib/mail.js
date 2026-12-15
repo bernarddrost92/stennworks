@@ -48,7 +48,7 @@ export async function send(order, { to, subject, html, replyTo }) {
 }
 
 const link = (base, o) => `${base}/bestelling?id=${o.id}&t=${o.token}`;
-const summary = o => `<b>${esc(o.id)}</b><br>${esc(describe(o))}${o.config.text ? `<br>Tekst op het voetje: “${esc(o.config.text)}”` : ''}<br>Totaal: ${eur(o.price.total)}`;
+const summary = o => `<b>${esc(o.id)}</b><br>${esc(describe(o))}${o.config.text ? `<br>Tekst op het voetje: “${esc(o.config.text)}”` : ''}${o.price.discount ? `<br>Korting (${esc(o.price.code)}): − ${eur(o.price.discount)}` : ''}<br>Totaal: ${eur(o.price.total)}`;
 
 export const mails = {
   paidCustomer: (o, base) => ({
@@ -58,7 +58,7 @@ export const mails = {
       summary(o),
       (o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder, dan kunnen we beginnen.'),
       `Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. We printen pas als jij akkoord bent.${o.slotWeek ? ` Je portret staat ingepland voor ${weekLabel(o.slotWeek)}.` : ''}`,
-      `<span style="font-size:13px;color:#57504a">Goed om te weten: zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a> (versie 14 december 2026).</span>`,
+      `<span style="font-size:13px;color:#57504a">Goed om te weten: zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a> (versie 15 december 2026).</span>`,
     ], { label: 'Bekijk je bestelling', url: link(base, o) }),
   }),
   paidShop: (o, base) => ({
@@ -100,6 +100,32 @@ export const mails = {
       o.tracking ? (/^https?:\/\//.test(o.tracking) ? `Volg je pakket: <a href="${esc(o.tracking)}">${esc(o.tracking)}</a>` : `Track &amp; trace-code: <b>${esc(o.tracking)}</b>`) : '',
       'Blij met het resultaat? We vinden het heel leuk als je een foto van het portret in jullie huis stuurt.',
     ].filter(Boolean), { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  orderReceived: (o, base) => ({
+    to: o.customer.email, subject: `We hebben je bestelling ${o.id} ontvangen`,
+    html: layout(`Dank je, ${o.customer.name.split(' ')[0]}!`, [
+      'We hebben je bestelling goed ontvangen.',
+      summary(o),
+      `Binnen 1 werkdag sturen we je een betaalverzoek (Tikkie) via e-mail of WhatsApp. Zodra je hebt betaald, gaan we aan de slag en krijg je binnen 1–2 werkdagen je digitale proef.`,
+      o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder.',
+      `<span style="font-size:13px;color:#57504a">Zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a>.</span>`,
+    ], { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  newOrderShop: (o, base) => ({
+    to: SHOP(), replyTo: o.customer.email, subject: `Nieuwe bestelling ${o.id} – stuur betaalverzoek ${eur(o.price.total)}`,
+    html: layout('Nieuwe bestelling: stuur een betaalverzoek', [
+      summary(o),
+      `${esc(o.customer.name)} · ${esc(o.customer.email)}${o.customer.phone ? ' · ' + esc(o.customer.phone) : ''}`,
+      `Stuur een Tikkie van <b>${eur(o.price.total)}</b> met omschrijving <b>${esc(o.id)}</b>. Plak de Tikkie-link daarna in het beheer, dan krijgt de klant hem ook per mail. Zet de bestelling op betaald zodra het geld binnen is.`,
+    ], { label: 'Open in het beheer', url: `${base}/beheer#${o.id}` }),
+  }),
+  payRequest: (o, base) => ({
+    to: o.customer.email, subject: `Betaalverzoek voor je bestelling ${o.id}`,
+    html: layout('Je betaalverzoek staat klaar', [
+      `Hoi ${esc(o.customer.name.split(' ')[0])}, hier is het betaalverzoek voor je portret.`,
+      summary(o),
+      'Zodra je hebt betaald, gaan we aan de slag. Binnen 1–2 werkdagen krijg je je digitale proef.',
+    ], { label: `Betaal ${eur(o.price.total)}`, url: o.payment.link }),
   }),
   cancelled: (o, base, refunded) => ({
     to: o.customer.email, subject: `Je bestelling ${o.id} is geannuleerd`,

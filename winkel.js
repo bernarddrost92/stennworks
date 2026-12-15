@@ -31,17 +31,15 @@ const sizes = [
 const formats = [
   { id: 'v15', name: 'Klein, op een voetje', note: 'ca. 15 cm hoog', extra: 0 },
   { id: 'v22', name: 'Groot, op een voetje', note: 'ca. 22 cm hoog', extra: 5 },
-  { id: 'm40', name: 'Aan de muur', note: 'ca. 40 cm hoog', extra: 25, wall: true },
-  { id: 'm60', name: 'Aan de muur, groot', note: 'ca. 60 cm hoog', extra: 50, wall: true },
 ];
 // Voorbeelden in het schuifje bovenaan (eerste = gezin; wordt jullie eigen gezinsfoto)
 const examples = [
   { foto: 'pairB-foto', portret: 'pairB-portret', alt: 'een gezin van vier', cap: 'Gezin van vier' },
   { foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond', cap: 'Met de hond erbij' },
-  { still: 'zwanger', alt: 'een zwangere vrouw, als muurdecoratie', cap: 'In verwachting · aan de muur' },
+  { still: 'kleinkinderen', alt: 'acht kleinkinderen op een voetje met de tekst Kleinkinderen, met de originele foto erbij', cap: 'Alle kleinkinderen · voor opa en oma' },
 ];
 const ship = 4.95, gift = 3.95, freeFrom = 60;
-const st = { moment: '', size: 's', color: 'eiken', format: 'v15', gift: false, files: [] };
+const st = { code: '', pct: 0, moment: '', size: 's', color: 'eiken', format: 'v15', gift: false, files: [] };
 const fromPrice = s => s.price + (s.onlyLarge ? formats[1].extra : 0);
 
 // ---------- capaciteit (live) ----------
@@ -58,7 +56,38 @@ function drawCap() {
   if (cap.full && !cap.paused) $('buy').insertAdjacentHTML('beforebegin', `<p class="full-note" id="fullNote">Deze week zijn alle ${cap.perWeek} plekken bezet. Bestel je nu, dan maken we je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>`);
 }
 drawCap();
-fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); } }).catch(() => {});
+fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); } }).catch(() => {});
+function payBadges() {
+  if (cap.payMode === 'betaalverzoek') document.querySelector('.pay').innerHTML = '<span>Betalen via betaalverzoek (Tikkie, iDEAL)</span>';
+}
+// Kortingscode toepassen (de server controleert hem bij het bestellen nog een keer)
+function applyCode(code) {
+  const d = cap.discount; code = String(code || '').trim().toUpperCase();
+  if (!code) { st.code = ''; st.pct = 0; render(); return ''; }
+  if (!d || code !== d.code.toUpperCase()) return 'Deze kortingscode is niet geldig';
+  st.code = code; st.pct = d.percent; render(); return '';
+}
+// Welkomstkorting: één keer laten zien, na even rondkijken. Wegklikken wordt onthouden in deze browser.
+function welcome() {
+  const d = cap.discount; if (!d || cap.paused) return;
+  let seen = false; try { seen = !!localStorage.getItem('fivWelkom'); } catch {}
+  if (seen) return;
+  const show = () => {
+    if (document.querySelector('dialog[open]')) return;
+    removeEventListener('scroll', onScroll); clearTimeout(timer);
+    try { localStorage.setItem('fivWelkom', '1'); } catch {}
+    const w = $('welkom');
+    w.querySelector('[data-pct]').textContent = d.percent + '%';
+    w.querySelector('[data-code]').textContent = d.code;
+    w.querySelector('[data-first]').hidden = !d.firstOnly;
+    w.showModal();
+  };
+  const onScroll = () => { if (scrollY > innerHeight * 0.9) show(); };
+  const timer = setTimeout(show, 12000);
+  addEventListener('scroll', onScroll, { passive: true });
+}
+$('welkomUse').onclick = () => { applyCode(cap.discount.code); $('welkom').close(); $('codeNote').hidden = false; $('codeNote').textContent = `Kortingscode ${cap.discount.code} staat klaar: ${cap.discount.percent}% korting.`; };
+$('welkomClose').onclick = () => $('welkom').close();
 
 // ---------- kleuren ----------
 $('woods').innerHTML = colors.filter(c => !c.extra).map(c =>
@@ -84,16 +113,15 @@ const check = (g, v) => { const el = $(g).querySelector(`[value="${v}"]`); if (e
 
 $('prices').innerHTML = sizes.map(s => s.onlyLarge
   ? `<div><span>${s.name}, groot</span><b>${eur(s.price + 5)}</b></div>`
-  : `<div><span>${s.name}, klein</span><b>${eur(s.price)}</b></div><div><span>${s.name}, groot</span><b>${eur(s.price + 5)}</b></div>`).join('') +
-  formats.filter(f => f.wall).map(f => `<div><span>${f.name} (${f.note})</span><b>+ ${eur(f.extra)}</b></div>`).join('');
-$('priceNote').textContent = `Klein is ca. 15 cm hoog, groot ca. 22 cm. Muurdecoratie op basis van de kleine prijs. Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}, gratis vanaf ${eur(freeFrom)}. Alle prijzen incl. btw.`;
+  : `<div><span>${s.name}, klein</span><b>${eur(s.price)}</b></div><div><span>${s.name}, groot</span><b>${eur(s.price + 5)}</b></div>`).join('');
+$('priceNote').textContent = `Klein is ca. 15 cm hoog, groot ca. 22 cm. Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}, gratis vanaf ${eur(freeFrom)}. Alle prijzen incl. btw.`;
 
 const faq = [
   ['Wat voor foto heb ik nodig?', 'Een scherpe foto waarop iedereen goed te zien is, het liefst van voren en niet te donker. Staan jullie op verschillende foto’s? Stuur ze allemaal mee, dan zetten we jullie samen op één portret.'],
   ['Hoe lang duurt het?', 'Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. Na jouw akkoord versturen we het portret binnen 7 werkdagen.'],
   ['Waarom maar 10 bestellingen per week?', 'We maken elk portret met zorg. Zo houden we de kwaliteit hoog en de levertijd kort. Is een week vol, dan kun je reserveren voor de week erna.'],
   ['Kan ik iets laten aanpassen?', 'Ja. Op de proef geef je aan wat anders moet, bijvoorbeeld een kapsel of een detail aan de kleding. We printen pas als jij akkoord bent.'],
-  ['Wat is het verschil tussen klein, groot en aan de muur?', 'Klein (ca. 15 cm) en groot (ca. 22 cm) staan op een voetje, in de vensterbank of op de kast. Aan de muur hang je het portret op als lijntekening, in een groter formaat.'],
+  ['Wat is het verschil tussen klein en groot?', 'Klein is ongeveer 15 cm hoog, groot ongeveer 22 cm. Allebei staan ze op een voetje met jullie tekst, in de vensterbank of op de kast. Bij veel figuren is groot mooier: dan blijven de details goed zichtbaar.'],
   ['Tellen huisdieren mee als persoon?', 'Ja, een huisdier telt mee als één figuur.'],
   ['Kan ik een overleden dierbare of huisdier laten maken?', 'Zeker. Veel mensen maken zo een blijvende herinnering. Stuur een foto die jullie dierbaar is, dan gaan we er met zorg mee aan de slag.'],
   ['Kan ik annuleren of het terugsturen?', 'Zolang je nog geen proef hebt gekregen, annuleer je kosteloos via de knop op je bestelpagina. Daarna is het portret maatwerk: er geldt dan geen bedenktijd en terugsturen kan niet. Daarom keur je altijd eerst de proef goed.'],
@@ -105,8 +133,9 @@ $('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a
 
 function total() {
   const s = sizes.find(x => x.id === st.size), f = formats.find(x => x.id === st.format);
-  const sub = s.price + f.extra + (st.gift ? gift : 0), sh = sub >= freeFrom ? 0 : ship;
-  return { s, f, sub, sh, tot: sub + sh };
+  const goods = s.price + f.extra + (st.gift ? gift : 0), disc = Math.round(Math.round(goods * 100) * st.pct / 100) / 100; // in centen, gelijk aan de server
+  const sub = goods - disc, sh = sub >= freeFrom ? 0 : ship;
+  return { s, f, sub, disc, sh, tot: sub + sh };
 }
 
 function render() {
@@ -116,7 +145,7 @@ function render() {
   $('price').innerHTML = `${eur(t.s.price + t.f.extra)} <small>incl. btw</small>`;
   $('colorName').textContent = c.name;
   $('v1').textContent = t.s.name;
-  $('v2').textContent = `${c.name} · ${t.f.wall ? 'muur' : t.f.id === 'v22' ? 'groot' : 'klein'}`;
+  $('v2').textContent = `${c.name} · ${t.f.id === 'v22' ? 'groot' : 'klein'}`;
   const tx = $('txt').value.trim();
   $('v3').textContent = st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''}` : tx ? '“' + tx + '”' : '';
   $('v4').textContent = st.gift ? 'cadeauverpakking' : '';
@@ -124,8 +153,7 @@ function render() {
   $('giftMsg').hidden = !st.gift;
   document.querySelectorAll('.wood,.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
   let src = `img/${c.img || 'naturel'}.webp`, note = 'Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.';
-  if (t.f.wall) { src = 'img/zwanger.webp'; note = 'Voorbeeld van een muurdecoratie. Jullie eigen tekening maken we van jullie foto.'; }
-  else if (!c.img) note = `Voorbeeld in eiken; een foto in ${c.name.toLowerCase()} volgt.`;
+  if (!c.img) note = `Voorbeeld in eiken; een foto in ${c.name.toLowerCase()} volgt.`;
   const img = $('pvImg');
   if (!img.src.endsWith(src)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = src; }
   $('pvNote').textContent = note;
@@ -133,6 +161,7 @@ function render() {
     `<div class="row"><span>${PRODUCT}, ${t.s.name}</span><span>${eur(t.s.price)}</span></div>` +
     (t.f.extra ? `<div class="row"><span>${t.f.name}</span><span>${eur(t.f.extra)}</span></div>` : '') +
     (st.gift ? `<div class="row"><span>Cadeauverpakking</span><span>${eur(gift)}</span></div>` : '') +
+    (t.disc ? `<div class="row" style="color:var(--ok)"><span>Korting ${esc(st.code)} (${st.pct}%)</span><span>− ${eur(t.disc)}</span></div>` : '') +
     `<div class="row"><span>Verzending</span><span>${t.sh ? eur(t.sh) : 'gratis'}</span></div>` +
     `<div class="row total"><span>Totaal</span><span>${eur(t.tot)}</span></div>`;
 }
@@ -253,7 +282,7 @@ $('form').addEventListener('submit', e => {
   $('dlgBody').innerHTML = `
     <h3>Jouw bestelling</h3>
     <p class="note" style="margin:0 0 12px">${PRODUCT} · ${t.s.name} · ${c.name} · ${t.f.name}${tx ? ` · “${esc(tx)}”` : ''} · ${st.files.length ? `${st.files.length} foto${st.files.length > 1 ? '’s' : ''}` : 'foto stuur je later'}</p>
-    <div class="row total" style="margin:0"><span>Totaal</span><span>${eur(t.tot)}</span></div>
+    <div class="row total" style="margin:0"><span>Totaal</span><span id="dlgTot">${eur(t.tot)}</span></div>
     ${cap.test ? '<p class="full-note">De webshop is nog in de testfase: je bestelling loopt helemaal door, maar betalen wordt alleen nagebootst.</p>' : ''}
     ${cap.full ? `<p class="full-note">Deze week is vol: we maken je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>` : ''}
     <form id="co" novalidate>
@@ -261,15 +290,23 @@ $('form').addEventListener('submit', e => {
       <label for="em">E-mailadres <span style="font-weight:400;color:var(--muted)">voor de digitale proef</span></label><input class="field" id="em" type="email" autocomplete="email" required>
       <div class="two"><div><label for="pc">Postcode</label><input class="field" id="pc" autocomplete="postal-code" required></div><div><label for="hn">Huisnummer</label><input class="field" id="hn" required></div></div>
       <div class="two"><div><label for="sr">Straat</label><input class="field" id="sr" autocomplete="address-line1" required></div><div><label for="pl">Plaats</label><input class="field" id="pl" autocomplete="address-level2" required></div></div>
-      <label for="tel">Telefoon <span style="font-weight:400;color:var(--muted)">optioneel</span></label><input class="field" id="tel" type="tel" autocomplete="tel">
+      <label for="tel">Telefoon <span style="font-weight:400;color:var(--muted)">${cap.payMode === 'betaalverzoek' ? 'voor het betaalverzoek' : 'optioneel'}</span></label><input class="field" id="tel" type="tel" autocomplete="tel">
+      <label for="kc">Kortingscode <span style="font-weight:400;color:var(--muted)">optioneel</span></label>
+      <div class="two" style="grid-template-columns:1fr auto"><input class="field" id="kc" autocomplete="off" value="${esc(st.code)}" style="text-transform:uppercase"><button type="button" class="btn ghost" id="kcBtn">Toepassen</button></div>
+      <p class="note" id="kcMsg" role="status">${st.code ? `${esc(st.code)}: ${st.pct}% korting toegepast` : ''}</p>
       <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <label class="check" style="margin-top:14px;font-weight:400"><input type="checkbox" id="agree"><span>Ik ga akkoord met de <a href="/voorwaarden" target="_blank">algemene voorwaarden</a> en het <a href="/privacy" target="_blank">privacybeleid</a>. <em>Je portret is maatwerk: er geldt geen bedenktijd en terugsturen kan niet. Annuleren is kosteloos zolang je nog geen proef hebt gekregen. De wettelijke garantie blijft gelden.</em></span></label>
       <p class="err" id="coErr" role="alert" hidden></p>
       <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit" id="payBtn">Bestellen en betalen</button></div>
-      <p class="note" style="text-align:center">Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard. We leveren in Nederland, binnen 7 werkdagen na je akkoord op de proef.</p>
+      <p class="note" style="text-align:center">${cap.payMode === 'betaalverzoek' ? 'Je krijgt binnen 1 werkdag een betaalverzoek (Tikkie) om te betalen.' : 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'} We leveren in Nederland, binnen 7 werkdagen na je akkoord op de proef.</p>
     </form>`;
   dlg.showModal();
   $('cancel').onclick = () => dlg.close();
+  $('kcBtn').onclick = () => {
+    const m = applyCode($('kc').value);
+    $('kcMsg').textContent = m || (st.code ? `${st.code}: ${st.pct}% korting toegepast` : 'Geen kortingscode');
+    $('dlgTot').textContent = eur(total().tot);
+  };
   $('co').onsubmit = async ev => {
     ev.preventDefault();
     const err = $('coErr'), btn = $('payBtn');
@@ -278,7 +315,7 @@ $('form').addEventListener('submit', e => {
     try {
       btn.textContent = 'Bestelling opslaan…';
       const o = await post('/api/bestelling', {
-        website: $('hp').value, agree: $('agree').checked,
+        website: $('hp').value, agree: $('agree').checked, code: st.code,
         config: { kind: 'portret', moment: st.moment, size: st.size, color: st.color, format: st.format, text: tx, gift: st.gift, giftMsg: $('giftMsg').value, note: $('note').value },
         customer: { name: $('nm').value, email: $('em').value, phone: $('tel').value, postcode: $('pc').value, house: $('hn').value, street: $('sr').value, city: $('pl').value },
       });
