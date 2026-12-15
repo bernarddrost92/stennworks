@@ -102,6 +102,7 @@ const TABS = {
   done: ['Afgerond', o => ['verzonden', 'geannuleerd'].includes(o.status)],
   all: ['Alles', () => true],
   msgs: ['Berichten', null],
+  site: ['Foto\'s op de site', null],
 };
 const NEXT = { betaald: 'Proef maken', aanpassen: 'Proef aanpassen', goedgekeurd: 'Printen', geprint: 'Versturen', proef: 'Wacht op akkoord', nieuw: 'Wacht op betaling' };
 
@@ -141,7 +142,7 @@ async function refresh() {
 }
 function drawTabs() {
   $('tabs').innerHTML = Object.entries(TABS).map(([k, [name, f]]) => {
-    const n = k === 'plan' ? alerts().length : f ? data.orders.filter(f).length : data.messages.length;
+    const n = k === 'site' ? '' : k === 'plan' ? alerts().length : f ? data.orders.filter(f).length : data.messages.length;
     return `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${name} <span style="opacity:.6">${n}</span></button>`;
   }).join('');
   $('tabs').querySelectorAll('button').forEach(b => (b.onclick = () => { tab = b.dataset.k; drawTabs(); drawList(); }));
@@ -173,6 +174,7 @@ function drawPlan() {
   $('list').querySelectorAll('[data-open]').forEach(a => (a.onclick = e => { e.preventDefault(); open(a.dataset.open); }));
 }
 function drawList() {
+  if (tab === 'site') return drawSite();
   if (tab === 'plan') return drawPlan();
   if (tab === 'msgs') {
     $('list').innerHTML = data.messages.length ? data.messages.map(m => `<div class="msg"><b>${esc(m.name)}</b> · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a> <span class="muted" style="font-size:13px">· ${dt(m.at)}${m.mailed ? '' : ' · niet gemaild'}</span><p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.message)}</p></div>`).join('') : '<div class="card empty">Nog geen berichten.</div>';
@@ -300,6 +302,81 @@ function bindDetail() {
     try { run({ do: 'proof', note: $('pn').value, ...(await fivShrink(file, 2000, true)) }, $('sendProof')); }
     catch (x) { err.textContent = x.message; err.hidden = false; }
   });
+}
+
+// ---------- foto's op de site ----------
+const COLOR_NAMES = { eiken: 'Eiken', teak: 'Teak', kersen: 'Kersen', walnoot: 'Walnoot', zwart: 'Zwart', wit: 'Wit' };
+let std, sState;
+const sUrl = n => !n ? '' : n.startsWith('site/') ? '/api/bestand?p=' + encodeURIComponent(n) : `/img/${n}.webp`;
+// Bijsnijden tot staand 3:4 (768×1024), zoals alle foto's op de site
+async function crop34(file) {
+  const s = await fivShrink(file, 2400);
+  const bmp = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + s.data)).blob());
+  const ratio = bmp.width / bmp.height, want = 3 / 4;
+  let sw = bmp.width, sh = bmp.height, sx = 0, sy = 0;
+  if (ratio > want) { sw = Math.round(sh * want); sx = Math.round((bmp.width - sw) / 2); } else { sh = Math.round(sw / want); sy = Math.round((bmp.height - sh) / 2); }
+  const c = document.createElement('canvas'); c.width = 768; c.height = 1024;
+  c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, 768, 1024);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86));
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+  return { data, type: 'image/jpeg', ratio };
+}
+async function drawSite() {
+  if (!std) std = await (await fetch('/site-standaard.json')).json();
+  if (!sState) {
+    const cfg = (await api({ do: 'siteGet' })).site || {};
+    sState = { colors: { ...(cfg.colors || {}) }, examples: JSON.parse(JSON.stringify(cfg.examples || std.examples)), dirty: false, ratios: {} };
+  }
+  const ex = sState.examples;
+  const thumb = (n, label) => n ? `<img src="${sUrl(n)}" alt="${label}" style="width:96px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">` : `<span style="width:96px;height:128px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:12.5px;color:var(--muted);text-align:center">${label}</span>`;
+  const warn = i => { const r = sState.ratios[i]; return r && r.foto && r.portret && Math.abs(r.foto - r.portret) / r.foto > 0.04 ? '<p class="err" style="font-size:13px">Let op: de foto en de tekening hebben een andere vorm. Het schuifje past alleen als ze precies even groot zijn.</p>' : ''; };
+  $('list').innerHTML = `
+    <div class="card"><h3>Voorbeelden bovenaan</h3><p class="muted" style="font-size:14px;margin:4px 0 0">Maximaal 4. Een <b>schuifje</b> heeft een foto én een tekening nodig die precies even groot zijn; <b>één foto</b> is bijvoorbeeld een productfoto. Foto's worden automatisch staand bijgesneden.</p>
+      ${ex.map((e, i) => `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+        <div style="display:flex;gap:8px">${e.still !== undefined ? thumb(e.still, 'Foto') : thumb(e.foto, 'Foto') + thumb(e.portret, 'Tekening')}</div>
+        <div style="flex:1;min-width:220px">
+          <label class="l" style="margin-top:0">Onderschrift</label><input class="field" data-cap="${i}" value="${esc(e.cap || '')}" maxlength="60">
+          <div class="row2">
+            <select class="field" data-type="${i}" style="width:auto"><option value="pair" ${e.still === undefined ? 'selected' : ''}>Schuifje (foto + tekening)</option><option value="still" ${e.still !== undefined ? 'selected' : ''}>Eén foto</option></select>
+            ${e.still !== undefined ? `<label class="btn small ghost">Foto kiezen<input type="file" accept="image/*,.heic" hidden data-up="${i}:still"></label>` : `<label class="btn small ghost">Foto kiezen<input type="file" accept="image/*,.heic" hidden data-up="${i}:foto"></label><label class="btn small ghost">Tekening kiezen<input type="file" accept="image/*,.heic" hidden data-up="${i}:portret"></label>`}
+          </div>
+          <div class="row2"><button class="btn small ghost" data-mv="${i}:-1" ${i === 0 ? 'disabled' : ''}>↑ Omhoog</button><button class="btn small ghost" data-mv="${i}:1" ${i === ex.length - 1 ? 'disabled' : ''}>↓ Omlaag</button><button class="btn small ghost" data-rm="${i}" ${ex.length < 2 ? 'disabled' : ''}>Weghalen</button></div>
+          ${warn(i)}
+        </div></div>`).join('')}
+      ${ex.length < 4 ? '<div class="row2" style="margin-top:14px"><button class="btn small ghost" id="exAdd">+ Voorbeeld toevoegen</button></div>' : ''}
+    </div>
+    <div class="card"><h3>Foto's bij de kleuren</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:10px">
+      ${Object.keys(COLOR_NAMES).map(id => { const own = sState.colors[id], n = own || std.colors[id]; return `<div>${thumb(n, 'Geen foto')}<p style="margin:6px 0 4px;font-weight:600">${COLOR_NAMES[id]}${own ? ' <span class="pill">eigen</span>' : ''}</p>
+        <label class="btn small ghost">Vervangen<input type="file" accept="image/*,.heic" hidden data-col="${id}"></label>${own ? ` <button class="btn small ghost" data-colreset="${id}">Standaard</button>` : ''}</div>`; }).join('')}
+      </div></div>
+    <div class="card" style="position:sticky;bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn" id="siteSave">Opslaan en live zetten</button>
+      <button class="btn ghost" id="siteReset">Alles terug naar standaard</button>
+      <span id="siteMsg" class="${sState.dirty ? 'err' : 'muted'}">${sState.dirty ? 'Niet opgeslagen wijzigingen' : 'Alles staat live'}</span>
+    </div>`;
+  const L = $('list'), changed = () => { sState.dirty = true; drawSite(); };
+  const upload = async (file, done) => {
+    $('siteMsg').textContent = 'Foto verwerken…'; $('siteMsg').className = 'muted';
+    try { const c = await crop34(file); const r = await api({ do: 'siteUpload', ...c }); done(r.path, c.ratio); changed(); }
+    catch (x) { $('siteMsg').textContent = x.message; $('siteMsg').className = 'err'; }
+  };
+  L.querySelectorAll('[data-cap]').forEach(i => (i.oninput = () => { ex[+i.dataset.cap].cap = i.value; sState.dirty = true; $('siteMsg').textContent = 'Niet opgeslagen wijzigingen'; $('siteMsg').className = 'err'; }));
+  L.querySelectorAll('[data-type]').forEach(sel => (sel.onchange = () => { const e = ex[+sel.dataset.type]; if (sel.value === 'still') { e.still = e.foto || null; delete e.foto; delete e.portret; } else { e.foto = e.still || null; e.portret = null; delete e.still; } changed(); }));
+  L.querySelectorAll('[data-up]').forEach(inp => (inp.onchange = () => { const [i, key] = inp.dataset.up.split(':'); const f = inp.files[0]; if (f) upload(f, (path, ratio) => { ex[+i][key] = path; (sState.ratios[i] ||= {})[key] = ratio; }); }));
+  L.querySelectorAll('[data-mv]').forEach(b => (b.onclick = () => { const [i, d] = b.dataset.mv.split(':').map(Number); [ex[i], ex[i + d]] = [ex[i + d], ex[i]]; changed(); }));
+  L.querySelectorAll('[data-rm]').forEach(b => (b.onclick = () => { if (confirm('Dit voorbeeld weghalen?')) { ex.splice(+b.dataset.rm, 1); changed(); } }));
+  $('exAdd') && ($('exAdd').onclick = () => { ex.push({ foto: null, portret: null, cap: '' }); changed(); });
+  L.querySelectorAll('[data-col]').forEach(inp => (inp.onchange = () => { const f = inp.files[0]; if (f) upload(f, path => { sState.colors[inp.dataset.col] = path; }); }));
+  L.querySelectorAll('[data-colreset]').forEach(b => (b.onclick = () => { delete sState.colors[b.dataset.colreset]; changed(); }));
+  $('siteSave').onclick = async () => {
+    try { await api({ do: 'siteSave', site: { colors: sState.colors, examples: ex } }); sState.dirty = false; drawSite(); }
+    catch (x) { $('siteMsg').textContent = x.message; $('siteMsg').className = 'err'; }
+  };
+  $('siteReset').onclick = async () => {
+    if (!confirm('Alle foto\'s terugzetten naar de standaardfoto\'s?')) return;
+    await api({ do: 'siteSave', site: {} }); sState = null; drawSite();
+  };
 }
 
 if (tok) start().catch(() => logout()); else $('login').hidden = false;

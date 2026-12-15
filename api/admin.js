@@ -1,7 +1,8 @@
-import { CATALOG, HttpError, STATUS, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
+import { CATALOG, HttpError, STATUS, cleanSiteConfig, getSiteConfig, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
 import { markPaid, refund } from './_lib/flow.js';
 import { SHOP, mails, send } from './_lib/mail.js';
-import { delFiles, listFiles, putFile, readJSON } from './_lib/store.js';
+import { delFiles, listFiles, putFile, readJSON, writeVersion } from './_lib/store.js';
+import crypto from 'node:crypto';
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const tries = new Map(); // eenvoudige rem op wachtwoord raden (per serverinstantie)
@@ -40,6 +41,21 @@ export const POST = handle(async req => {
     });
   }
 
+  if (b.do === 'siteGet') return json({ site: await getSiteConfig() });
+  if (b.do === 'siteUpload') { // één foto voor de site (de browser heeft hem al bijgesneden tot 768×1024)
+    if (b.type !== 'image/jpeg') throw new HttpError('Alleen JPG');
+    const buf = Buffer.from(String(b.data || ''), 'base64');
+    if (buf.length < 2000 || buf.length > 3_000_000) throw new HttpError('Deze foto is leeg of te groot');
+    const path = `site/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.jpg`;
+    await putFile(path, buf, 'image/jpeg');
+    return json({ path });
+  }
+  if (b.do === 'siteSave') {
+    const cfg = cleanSiteConfig(b.site || {});
+    cfg.savedAt = new Date().toISOString();
+    await writeVersion('siteconfig/', cfg);
+    return json({ site: cfg });
+  }
   if (b.do === 'settings') {
     const s = await getSettings();
     const per = Math.round(+b.perWeek);

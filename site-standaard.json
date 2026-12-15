@@ -1,0 +1,27 @@
+{
+  "_uitleg": "Standaardfoto's van de site (alleen ter info voor het beheer; de winkel heeft dezelfde lijst ingebouwd).",
+  "colors": {
+    "eiken": "naturel",
+    "teak": "hond",
+    "kersen": "kleinkinderen",
+    "walnoot": "gezin-walnoot",
+    "zwart": "zwart",
+    "wit": null
+  },
+  "examples": [
+    {
+      "foto": "gezin-foto",
+      "portret": "gezin-portret",
+      "cap": "Gezin van vier"
+    },
+    {
+      "foto": "gezin2-foto",
+      "portret": "gezin2-portret",
+      "cap": "Samen bij de kerstboom"
+    },
+    {
+      "still": "kleinkinderen",
+      "cap": "Alle kleinkinderen · voor opa en oma"
+    }
+  ]
+}

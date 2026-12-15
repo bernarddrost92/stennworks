@@ -174,3 +174,27 @@ export async function capacity(orders) {
   for (let i = 0; i < 26; i++) { const k = weekKey(new Date(), i); if ((per[k] || 0) < s.perWeek) { first = k; break; } }
   return { perWeek: s.perWeek, paused: s.paused, week, weekLabel: weekLabel(week), used: Math.min(used, s.perWeek), free: Math.max(0, s.perWeek - used), firstFreeWeek: first, firstFreeLabel: weekLabel(first), perWeekCounts: per };
 }
+
+// ---------- foto's op de site (ingesteld via het beheer) ----------
+const SITE_NAME = /^(site\/[\w-]+\.jpg|[a-z0-9-]+)$/;
+export async function getSiteConfig() { return (await readLatest('siteconfig/')) || null; }
+export function cleanSiteConfig(c) {
+  const out = { colors: {}, examples: null };
+  for (const id of Object.keys(CATALOG.colors)) {
+    const v = c?.colors?.[id];
+    if (v === null || v === undefined || v === '') continue;
+    if (!SITE_NAME.test(v)) throw new HttpError('Ongeldige foto bij ' + id);
+    out.colors[id] = v;
+  }
+  if (Array.isArray(c?.examples)) {
+    if (c.examples.length > 4) throw new HttpError('Maximaal 4 voorbeelden');
+    out.examples = c.examples.map((e, i) => {
+      const cap = clean(e.cap, 60);
+      if (e.still) { if (!SITE_NAME.test(e.still)) throw new HttpError(`Voorbeeld ${i + 1}: ongeldige foto`); return { still: e.still, cap }; }
+      if (!SITE_NAME.test(e.foto || '') || !SITE_NAME.test(e.portret || '')) throw new HttpError(`Voorbeeld ${i + 1}: zowel een foto als een tekening is nodig`);
+      return { foto: e.foto, portret: e.portret, cap };
+    });
+    if (!out.examples.length) out.examples = null;
+  }
+  return out;
+}

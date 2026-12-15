@@ -33,7 +33,9 @@ const formats = [
   { id: 'v22', name: 'Groot, op een voetje', note: 'ca. 22 cm hoog', extra: 5 },
 ];
 // Voorbeelden in het schuifje bovenaan (eerste = gezin; wordt jullie eigen gezinsfoto)
-const examples = [
+// Standaardfoto's; het beheer kan ze vervangen (zie applySite)
+const imgSrc = (n, small) => /^\/|^https?:/.test(n) ? n : `img/${n}${small ? '-s' : ''}.webp`;
+let examples = [
   { foto: 'gezin-foto', portret: 'gezin-portret', alt: 'een gezin van vier bij de kerstboom', cap: 'Gezin van vier' },
   { foto: 'gezin2-foto', portret: 'gezin2-portret', alt: 'een gezin van vier op een kleed bij de kerstboom', cap: 'Samen bij de kerstboom' },
   { still: 'kleinkinderen', alt: 'acht kleinkinderen op een voetje met de tekst Kleinkinderen, met de originele foto erbij', cap: 'Alle kleinkinderen · voor opa en oma' },
@@ -56,7 +58,19 @@ function drawCap() {
   if (cap.full && !cap.paused) $('buy').insertAdjacentHTML('beforebegin', `<p class="full-note" id="fullNote">Deze week zijn alle ${cap.perWeek} plekken bezet. Bestel je nu, dan maken we je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>`);
 }
 drawCap();
-fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); } }).catch(() => {});
+fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); } }).catch(() => {});
+// Foto's die in het beheer zijn ingesteld
+function applySite(site) {
+  if (!site) return;
+  const url = p => '/api/bestand?p=' + encodeURIComponent(p);
+  const fix = n => (n && n.startsWith('site/') ? url(n) : n);
+  if (site.colors) for (const c of colors) if (site.colors[c.id] !== undefined) c.img = fix(site.colors[c.id]) || c.img;
+  if (Array.isArray(site.examples) && site.examples.length) {
+    examples = site.examples.map(e => ({ ...e, foto: fix(e.foto), portret: fix(e.portret), still: fix(e.still), alt: e.alt || e.cap || 'een voorbeeld' }));
+    buildDots(); showExample(0);
+  }
+  drawWoods(); render();
+}
 function payBadges() {
   if (cap.payMode === 'betaalverzoek') document.querySelector('.pay').innerHTML = '<span>Betalen via betaalverzoek (Tikkie, iDEAL)</span>';
 }
@@ -90,10 +104,13 @@ $('welkomUse').onclick = () => { applyCode(cap.discount.code); $('welkom').close
 $('welkomClose').onclick = () => $('welkom').close();
 
 // ---------- kleuren ----------
-$('woods').innerHTML = colors.filter(c => !c.extra).map(c =>
-  `<button type="button" class="wood" data-c="${c.id}" aria-pressed="false">${c.img
-    ? `<img src="img/${c.img}-s.webp" alt="Lijnportret in ${c.name.toLowerCase()} op een voetje in dezelfde tint" loading="lazy">`
-    : `<span class="soon" style="--c:${c.hex}"><i></i>Foto volgt binnenkort</span>`}<span class="sel">Gekozen</span><div><h3><i style="background:${c.hex}"></i>${c.name}</h3><p>${c.text}</p></div></button>`).join('');
+function drawWoods() {
+  $('woods').innerHTML = colors.filter(c => !c.extra).map(c =>
+    `<button type="button" class="wood" data-c="${c.id}" aria-pressed="${c.id === st.color}">${c.img
+      ? `<img src="${imgSrc(c.img, true)}" alt="Lijnportret in ${c.name.toLowerCase()} op een voetje in dezelfde tint" loading="lazy">`
+      : `<span class="soon" style="--c:${c.hex}"><i></i>Foto volgt binnenkort</span>`}<span class="sel">Gekozen</span><div><h3><i style="background:${c.hex}"></i>${c.name}</h3><p>${c.text}</p></div></button>`).join('');
+}
+drawWoods();
 $('extraSw').innerHTML = colors.filter(c => c.extra).map(c => `<button type="button" class="sw" data-c="${c.id}" aria-pressed="false"><i style="background:${c.hex}"></i>${c.name}</button>`).join('');
 
 // ---------- formulier ----------
@@ -152,7 +169,7 @@ function render() {
   $('count').textContent = `${$('txt').value.length}/24`;
   $('giftMsg').hidden = !st.gift;
   document.querySelectorAll('.wood,.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === st.color));
-  let src = `img/${c.img || 'naturel'}.webp`, note = 'Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.';
+  let src = imgSrc(c.img || 'naturel'), note = 'Voorbeeld van de kleur. Jullie eigen tekening maken we van jullie foto.';
   if (!c.img) note = `Voorbeeld in eiken; een foto in ${c.name.toLowerCase()} volgt.`;
   const img = $('pvImg');
   if (!img.src.endsWith(src)) { img.style.opacity = .2; img.onload = () => (img.style.opacity = 1); img.src = src; }
@@ -180,7 +197,7 @@ $('form').addEventListener('change', e => {
   render();
 });
 $('txt').addEventListener('input', render);
-document.querySelectorAll('.wood,.sw').forEach(b => b.addEventListener('click', () => { st.color = b.dataset.c; check('color', st.color); render(); }));
+['woods', 'extraSw'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; st.color = b.dataset.c; check('color', st.color); render(); }));
 
 // ---------- foto's ----------
 function drawThumbs() {
@@ -224,7 +241,12 @@ ba.addEventListener('keydown', e => {
   if (e.key === 'End') { setP(100); e.preventDefault(); }
 });
 let ex = 0;
-$('exDots').innerHTML = examples.map((e, i) => `<button type="button" aria-label="Voorbeeld ${i + 1}: ${e.cap}"></button>`).join('');
+function buildDots() {
+  $('exDots').innerHTML = examples.map((e, i) => `<button type="button" aria-label="Voorbeeld ${i + 1}: ${esc(e.cap)}"></button>`).join('');
+  $('exDots').querySelectorAll('button').forEach((b, k) => (b.onclick = () => showExample(k)));
+  document.querySelector('.exnav').hidden = examples.length < 2;
+}
+buildDots();
 var showExample = function (i) {
   ex = (i + examples.length) % examples.length;
   const d = examples[ex], still = !!d.still;
@@ -232,9 +254,9 @@ var showExample = function (i) {
   ba.querySelectorAll('.lb,.bar,.knob').forEach(el => (el.hidden = still));
   $('baHint').hidden = still;
   ba.tabIndex = still ? -1 : 0;
-  if (still) { $('baFoto').src = `img/${d.still}.webp`; $('baFoto').alt = `Lijnportret van ${d.alt}`; ba.style.setProperty('--p', '100%'); }
-  else { $('baFoto').src = `img/${d.foto}.webp`; $('baPortret').src = `img/${d.portret}.webp`; $('baFoto').alt = `Originele foto van ${d.alt}`; $('baPortret').alt = `Lijnportret van ${d.alt}`; setP(50); }
-  $('exCap').textContent = d.cap;
+  if (still) { $('baFoto').src = imgSrc(d.still); $('baFoto').alt = `Lijnportret van ${d.alt}`; ba.style.setProperty('--p', '100%'); }
+  else { $('baFoto').src = imgSrc(d.foto); $('baPortret').src = imgSrc(d.portret); $('baFoto').alt = `Originele foto van ${d.alt}`; $('baPortret').alt = `Lijnportret van ${d.alt}`; setP(50); }
+  $('exCap').textContent = d.cap || '';
   $('exDots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === ex));
 };
 $('exPrev').onclick = () => showExample(ex - 1);
@@ -259,7 +281,6 @@ const _show = showExample;
 showExample = i => { stopAuto(); _show(i); startAuto(); };
 $('exPrev').onclick = () => showExample(ex - 1);
 $('exNext').onclick = () => showExample(ex + 1);
-$('exDots').querySelectorAll('button').forEach((b, k) => (b.onclick = () => showExample(k)));
 showExample(0);
 
 // ---------- uitklappen ----------
