@@ -72,7 +72,12 @@ function applySite(site) {
   drawWoods(); render();
 }
 function payBadges() {
-  if (cap.payMode === 'betaalverzoek') document.querySelector('.pay').innerHTML = '<span>Betalen via betaalverzoek (Tikkie, iDEAL)</span>';
+  if (cap.payMode !== 'betaalverzoek') return;
+  document.querySelector('.pay').innerHTML = '<span>Betalen via betaalverzoek (Tikkie, iDEAL)</span>';
+  const lead = document.querySelector('#ontwerp .lead');
+  if (lead) lead.textContent = 'Vier korte stappen. Je krijgt binnen 1 werkdag een betaalverzoek (Tikkie) en daarna binnen 1–2 werkdagen je digitale proef.';
+  const qa = [...document.querySelectorAll('#faq details')].find(d => d.textContent.includes('Hoe kan ik betalen'));
+  if (qa) qa.querySelector('p').textContent = 'Na je bestelling sturen we je binnen 1 werkdag een betaalverzoek (Tikkie) per e-mail. Daarmee betaal je veilig met iDEAL.';
 }
 // Kortingscode toepassen (de server controleert hem bij het bestellen nog een keer)
 function applyCode(code) {
