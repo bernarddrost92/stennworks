@@ -225,7 +225,7 @@ ba.addEventListener('keydown', e => {
 });
 let ex = 0;
 $('exDots').innerHTML = examples.map((e, i) => `<button type="button" aria-label="Voorbeeld ${i + 1}: ${e.cap}"></button>`).join('');
-function showExample(i) {
+var showExample = function (i) {
   ex = (i + examples.length) % examples.length;
   const d = examples[ex], still = !!d.still;
   ba.classList.toggle('static', still);
@@ -236,7 +236,27 @@ function showExample(i) {
   else { $('baFoto').src = `img/${d.foto}.webp`; $('baPortret').src = `img/${d.portret}.webp`; $('baFoto').alt = `Originele foto van ${d.alt}`; $('baPortret').alt = `Lijnportret van ${d.alt}`; setP(50); }
   $('exCap').textContent = d.cap;
   $('exDots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === ex));
+};
+$('exPrev').onclick = () => showExample(ex - 1);
+$('exNext').onclick = () => showExample(ex + 1);
+$('exDots').querySelectorAll('button').forEach((b, k) => (b.onclick = () => showExample(k)));
+// Langzaam "ademend" schuifje: de scheidslijn glijdt rustig heen en weer tot de bezoeker het aanraakt.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let auto = { on: false, raf: 0, t0: 0, visible: true };
+function tick(now) {
+  if (!auto.on) return;
+  if (auto.visible && !document.hidden && !ba.classList.contains('static')) {
+    const t = (now - auto.t0) / 1000;
+    ba.style.setProperty('--p', (50 + 32 * Math.sin(t * Math.PI * 2 / 10)) + '%'); // ±32% rond het midden, 10 s per rondje
+  }
+  auto.raf = requestAnimationFrame(tick);
 }
+function startAuto() { if (calm.matches || auto.on) return; auto.on = true; auto.t0 = performance.now(); auto.raf = requestAnimationFrame(tick); }
+function stopAuto() { if (!auto.on) return; auto.on = false; cancelAnimationFrame(auto.raf); setP(parseFloat(ba.style.getPropertyValue('--p')) || 50); }
+['pointerenter', 'pointerdown', 'focus', 'keydown', 'touchstart'].forEach(ev => ba.addEventListener(ev, stopAuto, { passive: true }));
+new IntersectionObserver(([e]) => { auto.visible = e.isIntersecting; }).observe(ba);
+const _show = showExample;
+showExample = i => { stopAuto(); _show(i); startAuto(); };
 $('exPrev').onclick = () => showExample(ex - 1);
 $('exNext').onclick = () => showExample(ex + 1);
 $('exDots').querySelectorAll('button').forEach((b, k) => (b.onclick = () => showExample(k)));
