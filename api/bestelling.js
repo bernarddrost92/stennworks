@@ -31,7 +31,6 @@ export const POST = handle(async req => {
   if (!b.agree) throw new HttpError('Ga akkoord met de voorwaarden om te bestellen');
   const mode = payMode();
   if (mode === 'gesloten') throw new HttpError('Bestellen is nog niet geopend. Probeer het binnenkort opnieuw.', 503);
-  if (mode === 'betaalverzoek' && customer.phone.replace(/\D/g, '').length < 10) throw new HttpError('Vul je telefoonnummer in, dan sturen we je het betaalverzoek');
   const code = clean(b.code, 30).toUpperCase();
   const pct = await checkCode(code, customer.email);
   const cap = await capacity();

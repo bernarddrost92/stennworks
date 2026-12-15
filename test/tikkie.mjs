@@ -5,7 +5,7 @@ const ok = (n, c, x = '') => console.log(c ? '  ✓' : '  ✗', n, c ? '' : x);
 const cfg = { kind: 'portret', size: 's', color: 'teak', format: 'v15' };
 const cust = { name: 'Tik Kie', email: 'tik@kie.nl', street: 'S', house: '1', postcode: '8181AB', city: 'H' };
 let r = await api('capaciteit'); ok('modus = betaalverzoek', r.j.payMode === 'betaalverzoek' && r.j.test === false, JSON.stringify(r.j));
-r = await api('bestelling', { config: cfg, customer: cust, agree: true }); ok('telefoon verplicht', r.s === 400 && /telefoon/.test(r.j.error));
+r = await api('bestelling', { config: cfg, customer: cust, agree: true }); ok('telefoon optioneel', r.s === 201);
 r = await api('bestelling', { config: cfg, customer: { ...cust, phone: '06 12345678' }, agree: true, code: 'WELKOM10' });
 const { id, token } = r.j;
 r = await api('betalen', { id, t: token }); ok('plaatsen geeft bestelpagina', r.j.url?.includes('geplaatst=1'));

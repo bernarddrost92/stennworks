@@ -106,7 +106,7 @@ export const mails = {
     html: layout(`Dank je, ${o.customer.name.split(' ')[0]}!`, [
       'We hebben je bestelling goed ontvangen.',
       summary(o),
-      `Binnen 1 werkdag sturen we je een betaalverzoek (Tikkie) via e-mail of WhatsApp. Zodra je hebt betaald, gaan we aan de slag en krijg je binnen 1–2 werkdagen je digitale proef.`,
+      `Binnen 1 werkdag sturen we je een betaalverzoek (Tikkie) per e-mail. Zodra je hebt betaald, gaan we aan de slag en krijg je binnen 1–2 werkdagen je digitale proef.`,
       o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder.',
       `<span style="font-size:13px;color:#57504a">Zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a>.</span>`,
     ], { label: 'Bekijk je bestelling', url: link(base, o) }),

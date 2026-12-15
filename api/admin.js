@@ -1,6 +1,6 @@
 import { CATALOG, HttpError, STATUS, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
 import { markPaid, refund } from './_lib/flow.js';
-import { mails, send } from './_lib/mail.js';
+import { SHOP, mails, send } from './_lib/mail.js';
 import { delFiles, listFiles, putFile, readJSON } from './_lib/store.js';
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -150,6 +150,10 @@ export const POST = handle(async req => {
 export const GET = handle(async req => {
   if (!isAdmin(req)) throw new HttpError('Log opnieuw in', 401);
   if (new URL(req.url).searchParams.get('do') === 'export') return exportCsv();
+  if (new URL(req.url).searchParams.get('do') === 'testmail') {
+    const r = await send(null, { to: SHOP(), subject: 'Testmail van fotoinvorm.nl', html: '<p>Als je dit leest, kan de website mail versturen. 🎉</p>' });
+    return json({ sent: r.sent, error: r.error || null, to: SHOP() });
+  }
   const p = `selftest/${Date.now()}.json`, t0 = Date.now();
   await putFile(p, JSON.stringify({ ok: true }), 'application/json');
   const back = await readJSON(p);

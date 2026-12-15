@@ -34,7 +34,7 @@ const formats = [
 ];
 // Voorbeelden in het schuifje bovenaan (eerste = gezin; wordt jullie eigen gezinsfoto)
 const examples = [
-  { foto: 'pairB-foto', portret: 'pairB-portret', alt: 'een gezin van vier', cap: 'Gezin van vier' },
+  { foto: 'gezin-foto', portret: 'gezin-portret', alt: 'een gezin van vier bij de kerstboom', cap: 'Gezin van vier' },
   { foto: 'pairA-foto', portret: 'pairA-portret', alt: 'een meisje met haar hond', cap: 'Met de hond erbij' },
   { still: 'kleinkinderen', alt: 'acht kleinkinderen op een voetje met de tekst Kleinkinderen, met de originele foto erbij', cap: 'Alle kleinkinderen · voor opa en oma' },
 ];
@@ -290,7 +290,7 @@ $('form').addEventListener('submit', e => {
       <label for="em">E-mailadres <span style="font-weight:400;color:var(--muted)">voor de digitale proef</span></label><input class="field" id="em" type="email" autocomplete="email" required>
       <div class="two"><div><label for="pc">Postcode</label><input class="field" id="pc" autocomplete="postal-code" required></div><div><label for="hn">Huisnummer</label><input class="field" id="hn" required></div></div>
       <div class="two"><div><label for="sr">Straat</label><input class="field" id="sr" autocomplete="address-line1" required></div><div><label for="pl">Plaats</label><input class="field" id="pl" autocomplete="address-level2" required></div></div>
-      <label for="tel">Telefoon <span style="font-weight:400;color:var(--muted)">${cap.payMode === 'betaalverzoek' ? 'voor het betaalverzoek' : 'optioneel'}</span></label><input class="field" id="tel" type="tel" autocomplete="tel">
+      <label for="tel">Telefoon <span style="font-weight:400;color:var(--muted)">optioneel</span></label><input class="field" id="tel" type="tel" autocomplete="tel">
       <label for="kc">Kortingscode <span style="font-weight:400;color:var(--muted)">optioneel</span></label>
       <div class="two" style="grid-template-columns:1fr auto"><input class="field" id="kc" autocomplete="off" value="${esc(st.code)}" style="text-transform:uppercase"><button type="button" class="btn ghost" id="kcBtn">Toepassen</button></div>
       <p class="note" id="kcMsg" role="status">${st.code ? `${esc(st.code)}: ${st.pct}% korting toegepast` : ''}</p>
@@ -298,7 +298,7 @@ $('form').addEventListener('submit', e => {
       <label class="check" style="margin-top:14px;font-weight:400"><input type="checkbox" id="agree"><span>Ik ga akkoord met de <a href="/voorwaarden" target="_blank">algemene voorwaarden</a> en het <a href="/privacy" target="_blank">privacybeleid</a>. <em>Je portret is maatwerk: er geldt geen bedenktijd en terugsturen kan niet. Annuleren is kosteloos zolang je nog geen proef hebt gekregen. De wettelijke garantie blijft gelden.</em></span></label>
       <p class="err" id="coErr" role="alert" hidden></p>
       <div class="actions"><button type="button" class="btn ghost" id="cancel">Terug</button><button class="btn" type="submit" id="payBtn">Bestellen en betalen</button></div>
-      <p class="note" style="text-align:center">${cap.payMode === 'betaalverzoek' ? 'Je krijgt binnen 1 werkdag een betaalverzoek (Tikkie) om te betalen.' : 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'} We leveren in Nederland, binnen 7 werkdagen na je akkoord op de proef.</p>
+      <p class="note" style="text-align:center">${cap.payMode === 'betaalverzoek' ? 'Je krijgt binnen 1 werkdag een betaalverzoek (Tikkie) per e-mail.' : 'Je betaalt veilig via Mollie met iDEAL, Bancontact of creditcard.'} We leveren in Nederland, binnen 7 werkdagen na je akkoord op de proef.</p>
     </form>`;
   dlg.showModal();
   $('cancel').onclick = () => dlg.close();
