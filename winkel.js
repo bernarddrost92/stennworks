@@ -7,7 +7,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const colors = [
   { id: 'eiken', name: 'Eiken', hex: '#d6b88f', img: 'naturel', text: 'Licht en natuurlijk, past overal.' },
   { id: 'teak', name: 'Teak', hex: '#b8673d', img: 'hond', text: 'Warm koperbruin en vrolijk.' },
-  { id: 'kersen', name: 'Kersen', hex: '#94402f', img: null, text: 'Diep roodbruin, warm en klassiek.' },
+  { id: 'kersen', name: 'Kersen', hex: '#a4472f', img: 'kleinkinderen', text: 'Diep roodbruin, warm en klassiek.' },
   { id: 'walnoot', name: 'Walnoot', hex: '#6b4630', img: 'gezin-walnoot', text: 'Diep bruin, chic en tijdloos.' },
   { id: 'zwart', name: 'Zwart', hex: '#1f1d1b', img: 'zwart', extra: true },
   { id: 'wit', name: 'Wit', hex: '#f6f4f0', img: null, extra: true },
