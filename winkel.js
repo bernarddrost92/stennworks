@@ -47,10 +47,13 @@ const fromPrice = s => s.price + (s.onlyLarge ? formats[1].extra : 0);
 // ---------- capaciteit (live) ----------
 let cap = { perWeek: 10, used: 0, free: 10, full: false, paused: false };
 function drawCap() {
-  const html = `<span class="dots" aria-hidden="true">${Array.from({ length: cap.perWeek }, (_, i) => `<i class="${i < cap.used ? 'on' : ''}"></i>`).join('')}</span>` +
-    (cap.paused ? `<span>We nemen <b>tijdelijk geen bestellingen</b> aan</span>`
-      : cap.free ? `<span>Nog <b>${cap.free} van ${cap.perWeek}</b> plekken deze week</span>`
-      : `<span>Deze week vol · <b>reserveer voor ${esc(cap.firstFreeLabel || 'volgende week')}</b></span>`);
+  // Eerlijk en niet leeg: aantallen pas tonen als het echt bijna vol is (3 of minder plekken).
+  const LOW = 3, dots = `<span class="dots" aria-hidden="true">${Array.from({ length: cap.perWeek }, (_, i) => `<i class="${i < cap.used ? 'on' : ''}"></i>`).join('')}</span>`;
+  const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--ok);flex:none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  const html = cap.paused ? `<span>We nemen <b>tijdelijk geen bestellingen</b> aan</span>`
+      : cap.free > LOW ? `${check}<span><b>Deze week nog plek</b> · proef binnen 2 werkdagen</span>`
+      : cap.free ? `${dots}<span>Nog <b>${cap.free} ${cap.free === 1 ? 'plek' : 'plekken'}</b> deze week</span>`
+      : `${dots}<span>Deze week vol · <b>reserveer voor ${esc(cap.firstFreeLabel || 'volgende week')}</b></span>`;
   $('capTop').innerHTML = html; $('capForm').innerHTML = html;
   $('buy').textContent = cap.paused ? 'Tijdelijk gesloten' : cap.full ? 'Reserveer voor volgende week' : 'Afrekenen';
   $('buy').disabled = !!cap.paused;
