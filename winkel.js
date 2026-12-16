@@ -25,7 +25,7 @@ const moments = [
 // Prijs = klein (voetje 15 cm). Groot (22 cm) is € 5 meer. 7–8 personen alleen groot.
 const sizes = [
   { id: 's', name: '1–4 personen', price: 39.95 },
-  { id: 'l', name: '5–6 personen', price: 54.95 },
+  { id: 'l', name: '5–6 personen', price: 49.95 },
   { id: 'xl', name: '7–8 personen', price: 59.95, onlyLarge: true },
 ];
 const formats = [
@@ -89,12 +89,12 @@ function applyCode(code) {
 // Welkomstkorting: één keer laten zien, na even rondkijken. Wegklikken wordt onthouden in deze browser.
 function welcome() {
   const d = cap.discount; if (!d || cap.paused) return;
-  let seen = false; try { seen = !!localStorage.getItem('fivWelkom'); } catch {}
+  let seen = false; try { seen = localStorage.getItem('fivWelkom') === d.code; } catch {} // nieuwe code = popup nog één keer
   if (seen) return;
   const show = () => {
     if (document.querySelector('dialog[open]')) return;
     removeEventListener('scroll', onScroll); clearTimeout(timer);
-    try { localStorage.setItem('fivWelkom', '1'); } catch {}
+    try { localStorage.setItem('fivWelkom', d.code); } catch {}
     const w = $('welkom');
     w.querySelector('[data-pct]').textContent = d.percent + '%';
     w.querySelector('[data-code]').textContent = d.code;
@@ -128,7 +128,7 @@ $('moms').querySelectorAll('.mom').forEach(b => b.addEventListener('click', () =
   $('d3').open = true;
   document.getElementById('ontwerp').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }));
-$('size').innerHTML = sizes.map(s => chip('size', s, s.name, (s.onlyLarge ? 'alleen groot · ' : 'vanaf ') + eur(fromPrice(s)))).join('');
+$('size').innerHTML = sizes.map(s => chip('size', s, s.name, s.onlyLarge ? 'alleen groot · ' + eur(fromPrice(s)) : `klein ${eur(s.price)} · groot ${eur(s.price + formats[1].extra)}`)).join('');
 $('color').innerHTML = colors.map(c => chip('color', c, `<i style="background:${c.hex}"></i>${c.name}`)).join('');
 $('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
 const check = (g, v) => { const el = $(g).querySelector(`[value="${v}"]`); if (el) el.checked = true; };

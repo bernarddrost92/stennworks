@@ -5,7 +5,7 @@ import { listFiles, readJSON, readLatest, writeVersion } from './store.js';
 export const CATALOG = {
   kinds: { portret: 'Lijnportret op maat', gezin: 'Gezinsportret', stel: 'Portret van jullie tweeën', dier: 'Huisdierportret', zwanger: 'Zwangerschapsportret', eigen: 'Portret naar wens' },
   // prijs = 'klein' (voetje 15 cm); groot (22 cm) is € 5 meer. 7–8 personen bestaat alleen groot.
-  sizes: { s: ['1–4 personen', 3995], l: ['5–6 personen', 5495], xl: ['7–8 personen', 5995, 'alleenGroot'] },
+  sizes: { s: ['1–4 personen', 3995], l: ['5–6 personen', 4995], xl: ['7–8 personen', 5995, 'alleenGroot'] },
   moments: { geboorte: 'Geboorte', trouwdag: 'Trouwdag', huis: 'Nieuw huis', ouders: 'Moeder- of Vaderdag', opaoma: 'Voor opa en oma', herinnering: 'In herinnering' },
   colors: { eiken: 'Eiken', teak: 'Teak', kersen: 'Kersen', walnoot: 'Walnoot', zwart: 'Zwart', wit: 'Wit' },
   formats: { v15: ['Klein, op een voetje (ca. 15 cm)', 0], v22: ['Groot, op een voetje (ca. 22 cm)', 500] },
