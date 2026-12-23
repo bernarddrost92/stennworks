@@ -118,5 +118,5 @@ t('winkel krijgt nieuwe prijzen', r.j.prices?.l22 === 3995 && r.j.prices.gift ==
 r = await api('bestelling', { config: { ...cfg, size: 'l', format: 'v22', gift: true }, customer: { ...cust, email: 'prijs@example.com' }, agree: true });
 let pv = await api(`bestelling?id=${r.j.id}&t=${r.j.token}`);
 t('bestelling rekent met nieuwe prijzen (39,95 + 2,50, verzending 0)', pv.j.price?.total === 3995 + 250 && pv.j.price.ship === 0, JSON.stringify(pv.j.price));
-await api('admin', { do: 'prices', prices: { s15: '29,95', s22: '34,95', l22: '44,95', gift: '3,95', ship: '4,95', freeFrom: '60' } }, A);
+await api('admin', { do: 'prices', prices: { s15: '29,95', s22: '34,95', l22: '44,95', gift: '3,95', ship: '4,95', freeFrom: '40' } }, A);
 console.log(`\n${ok} goed, ${bad} fout`); process.exit(bad ? 1 : 0);

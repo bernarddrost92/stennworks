@@ -149,6 +149,13 @@ function drawPrices() {
     ? `<div><span>${s.name}, groot</span><b>${eur(s.price + big)}</b></div>`
     : `<div><span>${s.name}, klein</span><b>${eur(s.price)}</b></div><div><span>${s.name}, groot</span><b>${eur(s.price + big)}</b></div>`).join('');
   $('priceNote').textContent = `Klein is ca. 15 cm hoog, groot ca. 22 cm. Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}${freeFrom ? `, gratis vanaf ${eur(freeFrom)}` : ''}. Alle prijzen incl. btw.`;
+  const cards = [];
+  for (const s of sizes) {
+    if (!s.onlyLarge) cards.push([`${s.name} · klein`, s.price, 'ca. 15 cm hoog']);
+    cards.push([`${s.name} · groot`, s.price + big, 'ca. 22 cm hoog']);
+  }
+  $('priceCards').innerHTML = cards.map(([n, p, h]) => `<div><span>${n}</span><b>${eur(p)}</b><small>${h}</small></div>`).join('');
+  $('shipLine').textContent = `Verzending ${eur(ship)}${freeFrom ? `, gratis vanaf ${eur(freeFrom)}` : ''}.`;
   const from = Math.min(...sizes.map(fromPrice));
   document.querySelectorAll('[data-from]').forEach(el => (el.textContent = eur(from)));
   document.querySelectorAll('[data-gift]').forEach(el => (el.textContent = '+ ' + eur(gift)));
@@ -189,6 +196,14 @@ function render() {
   $('format').querySelector('[value=v15]').disabled = !!t.s.onlyLarge;
   $('title').textContent = PRODUCT;
   $('price').innerHTML = `${eur(t.s.price + t.f.extra)} <small>incl. btw</small>`;
+  // Welkomstkorting meteen concreet maken
+  const d = cap.discount, deal = $('deal');
+  if (d && !st.pct) {
+    const base = t.s.price + t.f.extra, after = (Math.round(base * 100) - Math.round(Math.round(base * 100) * d.percent / 100)) / 100;
+    deal.innerHTML = `Met code <b>${esc(d.code)}</b>: ${eur(after)}${d.firstOnly ? ' op je eerste portret' : ''} · <button type="button" id="dealUse">gebruik code</button>`;
+    deal.hidden = false; $('dealUse').onclick = () => applyCode(d.code);
+  } else if (st.pct) { deal.innerHTML = `Code <b>${esc(st.code)}</b> toegepast: ${st.pct}% korting`; deal.hidden = false; }
+  else deal.hidden = true;
   $('colorName').textContent = c.name;
   $('v1').textContent = t.s.name;
   $('v2').textContent = `${c.name} · ${t.f.id === 'v22' ? 'groot' : 'klein'}`;

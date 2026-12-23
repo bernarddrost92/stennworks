@@ -12,7 +12,7 @@ export const CATALOG = {
 };
 
 // Prijzen in centen, zoals Marijke ze in het beheer invult.
-export const DEFAULT_PRICES = { s15: 2995, s22: 3495, l22: 4495, gift: 395, ship: 495, freeFrom: 6000 };
+export const DEFAULT_PRICES = { s15: 2995, s22: 3495, l22: 4495, gift: 395, ship: 495, freeFrom: 4000 };
 export function priceTable(p) {
   p = { ...DEFAULT_PRICES, ...(p || {}) };
   const extra = p.s22 - p.s15; // meerprijs groot
