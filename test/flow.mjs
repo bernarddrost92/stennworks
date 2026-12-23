@@ -108,4 +108,15 @@ r = await api('admin', { do: 'settings', perWeek: 10, paused: false, discount: {
 r = await api('capaciteit');
 t('korting uitzetten verbergt pop-up', r.j.discount === null);
 await api('admin', { do: 'settings', perWeek: 10, paused: false, discount: { active: true, code: 'WELKOM10', percent: 10, firstOnly: true } }, A);
+// prijzen aanpassen in het beheer
+r = await api('admin', { do: 'prices', prices: { s15: '10', s22: '5', l22: '50', gift: '3,95', ship: '4,95', freeFrom: '60' } }, A);
+t('groot goedkoper dan klein geweigerd', r.s === 400);
+r = await api('admin', { do: 'prices', prices: { s15: '24,95', s22: '29,95', l22: '39,95', gift: '2,50', ship: '0', freeFrom: '0' } }, A);
+t('prijzen opgeslagen', r.s === 200 && r.j.settings.prices.s15 === 2495, JSON.stringify(r.j));
+r = await api('capaciteit');
+t('winkel krijgt nieuwe prijzen', r.j.prices?.l22 === 3995 && r.j.prices.gift === 250);
+r = await api('bestelling', { config: { ...cfg, size: 'l', format: 'v22', gift: true }, customer: { ...cust, email: 'prijs@example.com' }, agree: true });
+let pv = await api(`bestelling?id=${r.j.id}&t=${r.j.token}`);
+t('bestelling rekent met nieuwe prijzen (39,95 + 2,50, verzending 0)', pv.j.price?.total === 3995 + 250 && pv.j.price.ship === 0, JSON.stringify(pv.j.price));
+await api('admin', { do: 'prices', prices: { s15: '29,95', s22: '34,95', l22: '44,95', gift: '3,95', ship: '4,95', freeFrom: '60' } }, A);
 console.log(`\n${ok} goed, ${bad} fout`); process.exit(bad ? 1 : 0);

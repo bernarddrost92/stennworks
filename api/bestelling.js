@@ -1,4 +1,4 @@
-import { CATALOG, HttpError, capacity, checkCode, clean, handle, json, body, loadForCustomer, log, newOrderId, priceOf, publicView, randomToken, saveOrder, siteUrl } from './_lib/core.js';
+import { CATALOG, HttpError, capacity, checkCode, getSettings, clean, handle, json, body, loadForCustomer, log, newOrderId, priceOf, publicView, randomToken, saveOrder, siteUrl } from './_lib/core.js';
 import { demoMode, payMode, syncPayment } from './_lib/flow.js';
 
 const pick = (v, obj, name) => { if (!(v in obj)) throw new HttpError(`Kies een geldige ${name}`); return v; };
@@ -32,13 +32,14 @@ export const POST = handle(async req => {
   const mode = payMode();
   if (mode === 'gesloten') throw new HttpError('Bestellen is nog niet geopend. Probeer het binnenkort opnieuw.', 503);
   const code = clean(b.code, 30).toUpperCase();
-  const pct = await checkCode(code, customer.email);
+  const settings = await getSettings();
+  const pct = await checkCode(code, customer.email, settings);
   const cap = await capacity();
   if (cap.paused) throw new HttpError('We nemen tijdelijk geen bestellingen aan. Stuur ons gerust een bericht.', 503);
 
   const o = {
     id: newOrderId(), token: randomToken(), createdAt: new Date().toISOString(), status: 'nieuw',
-    demo: demoMode(), payMode: mode, config, customer, price: priceOf(config, pct, code),
+    demo: demoMode(), payMode: mode, config, customer, price: priceOf(config, pct, code, settings.prices),
     photos: [], proofs: [], notes: [], mails: [], history: [], plannedWeek: cap.firstFreeWeek,
   };
   log(o, 'Bestelling aangemaakt', 'klant');

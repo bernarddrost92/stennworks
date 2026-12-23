@@ -1,4 +1,4 @@
-import { CATALOG, HttpError, STATUS, cleanSiteConfig, getSiteConfig, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
+import { CATALOG, HttpError, STATUS, cleanPrices, cleanSiteConfig, getSiteConfig, addWorkdays, adminToken, body, capacity, clean, getSettings, handle, isAdmin, json, listOrders, loadOrder, log, safeEqual, saveOrder, saveSettings, siteUrl } from './_lib/core.js';
 import { markPaid, refund } from './_lib/flow.js';
 import { SHOP, mails, send } from './_lib/mail.js';
 import { delFiles, listFiles, putFile, readJSON, writeVersion } from './_lib/store.js';
@@ -64,6 +64,12 @@ export const POST = handle(async req => {
     if (!feed) return json({ insta: null });
     try { await refreshInsta(feed); } catch (x) { throw new HttpError(x.message); }
     return json({ insta: await instaStatus() });
+  }
+  if (b.do === 'prices') {
+    const s = await getSettings();
+    s.prices = cleanPrices(b.prices || {});
+    await saveSettings(s);
+    return json({ settings: s });
   }
   if (b.do === 'settings') {
     const s = await getSettings();

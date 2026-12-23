@@ -4,19 +4,36 @@ import { listFiles, readJSON, readLatest, writeVersion } from './store.js';
 // ---------- assortiment en prijzen (bron van waarheid: de server) ----------
 export const CATALOG = {
   kinds: { portret: 'Lijnportret op maat', gezin: 'Gezinsportret', stel: 'Portret van jullie tweeën', dier: 'Huisdierportret', zwanger: 'Zwangerschapsportret', eigen: 'Portret naar wens' },
-  // prijs = 'klein' (voetje 15 cm); groot (22 cm) is € 5 meer. 5–8 personen bestaat alleen groot.
-  sizes: { s: ['1–4 personen', 2995], l: ['5–8 personen', 3995, 'alleenGroot'] },
+  // De bedragen staan in de instellingen (beheer → Prijzen). 5–8 personen bestaat alleen groot.
+  sizes: { s: ['1–4 personen'], l: ['5–8 personen', null, 'alleenGroot'] },
   moments: { geboorte: 'Geboorte', trouwdag: 'Trouwdag', huis: 'Nieuw huis', ouders: 'Moeder- of Vaderdag', opaoma: 'Voor opa en oma', herinnering: 'In herinnering' },
   colors: { eiken: 'Eiken', teak: 'Teak', kersen: 'Kersen', walnoot: 'Walnoot', zwart: 'Zwart', wit: 'Wit' },
-  formats: { v15: ['Klein, op een voetje (ca. 15 cm)', 0], v22: ['Groot, op een voetje (ca. 22 cm)', 500] },
-  gift: 395, ship: 495, freeFrom: 6000,
+  formats: { v15: ['Klein, op een voetje (ca. 15 cm)'], v22: ['Groot, op een voetje (ca. 22 cm)'] },
 };
 
+// Prijzen in centen, zoals Marijke ze in het beheer invult.
+export const DEFAULT_PRICES = { s15: 2995, s22: 3495, l22: 4495, gift: 395, ship: 495, freeFrom: 6000 };
+export function priceTable(p) {
+  p = { ...DEFAULT_PRICES, ...(p || {}) };
+  const extra = p.s22 - p.s15; // meerprijs groot
+  return { sizes: { s: p.s15, l: p.l22 - extra }, formats: { v15: 0, v22: extra }, gift: p.gift, ship: p.ship, freeFrom: p.freeFrom };
+}
+export function cleanPrices(b) {
+  const c = v => Math.round(Number(String(v ?? '').replace(',', '.')) * 100);
+  const p = { s15: c(b.s15), s22: c(b.s22), l22: c(b.l22), gift: c(b.gift), ship: c(b.ship), freeFrom: c(b.freeFrom) };
+  for (const k of ['s15', 's22', 'l22']) if (!(p[k] >= 100 && p[k] <= 100000)) throw new HttpError('Vul voor elk portret een prijs in tussen € 1 en € 1000');
+  for (const k of ['gift', 'ship', 'freeFrom']) if (!(p[k] >= 0 && p[k] <= 100000)) throw new HttpError('Vul een geldig bedrag in (0 mag ook)');
+  if (p.s22 < p.s15) throw new HttpError('Groot moet minstens zo duur zijn als klein');
+  if (p.l22 <= p.s22 - p.s15) throw new HttpError('De prijs voor 5–8 personen is te laag');
+  return p;
+}
+
 // Korting (percentage) gaat over het portret en de cadeauverpakking, niet over de verzending.
-export function priceOf(c, discountPct = 0, code = '') {
-  const size = CATALOG.sizes[c.size][1], format = CATALOG.formats[c.format][1], gift = c.gift ? CATALOG.gift : 0;
+export function priceOf(c, discountPct = 0, code = '', prices) {
+  const t = priceTable(prices);
+  const size = t.sizes[c.size], format = t.formats[c.format], gift = c.gift ? t.gift : 0;
   const goods = size + format + gift, discount = Math.round(goods * discountPct / 100);
-  const sub = goods - discount, ship = sub >= CATALOG.freeFrom ? 0 : CATALOG.ship;
+  const sub = goods - discount, ship = t.freeFrom && sub >= t.freeFrom ? 0 : t.ship;
   return { size, format, gift, discount, code: discount ? code : '', ship, total: sub + ship };
 }
 export const eur = cents => '€ ' + (cents / 100).toFixed(2).replace('.', ',');
@@ -147,6 +164,7 @@ export const DEFAULT_DISCOUNT = { active: true, code: 'WELKOM10', percent: 10, f
 export async function getSettings() {
   const s = { perWeek: 10, paused: false, ...(await readLatest('settings/') || {}) };
   s.discount = { ...DEFAULT_DISCOUNT, ...(s.discount || {}) };
+  s.prices = { ...DEFAULT_PRICES, ...(s.prices || {}) };
   return s;
 }
 // Controleert een kortingscode. Geeft het percentage terug of gooit een nette foutmelding.

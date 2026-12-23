@@ -39,7 +39,7 @@ let examples = [
   { foto: 'gezin2-foto', portret: 'gezin2-portret', alt: 'een gezin van vier op een kleed bij de kerstboom', cap: 'Samen bij de kerstboom' },
   { still: 'kleinkinderen', alt: 'acht kleinkinderen op een voetje met de tekst Kleinkinderen, met de originele foto erbij', cap: 'Alle kleinkinderen · voor opa en oma' },
 ];
-const ship = 4.95, gift = 3.95, freeFrom = 60;
+let ship = 4.95, gift = 3.95, freeFrom = 60; // worden overschreven met de prijzen uit het beheer
 const st = { code: '', pct: 0, moment: '', size: 's', color: 'eiken', format: 'v15', gift: false, files: [] };
 const fromPrice = s => s.price + (s.onlyLarge ? formats[1].extra : 0);
 
@@ -60,7 +60,7 @@ function drawCap() {
   if (cap.full && !cap.paused) $('buy').insertAdjacentHTML('beforebegin', `<p class="full-note" id="fullNote">Deze week zijn alle ${cap.perWeek} plekken bezet. Bestel je nu, dan maken we je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>`);
 }
 drawCap();
-fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); drawInsta(c.insta); } }).catch(() => {});
+fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); drawInsta(c.insta); applyPrices(c.prices); } }).catch(() => {});
 // Foto's die in het beheer zijn ingesteld
 function applySite(site) {
   if (!site) return;
@@ -138,15 +138,29 @@ $('moms').querySelectorAll('.mom').forEach(b => b.addEventListener('click', () =
   $('d3').open = true;
   document.getElementById('ontwerp').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }));
-$('size').innerHTML = sizes.map(s => chip('size', s, s.name, s.onlyLarge ? 'alleen groot · ' + eur(fromPrice(s)) : `klein ${eur(s.price)} · groot ${eur(s.price + formats[1].extra)}`)).join('');
 $('color').innerHTML = colors.map(c => chip('color', c, `<i style="background:${c.hex}"></i>${c.name}`)).join('');
-$('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
 const check = (g, v) => { const el = $(g).querySelector(`[value="${v}"]`); if (el) el.checked = true; };
-
-$('prices').innerHTML = sizes.map(s => s.onlyLarge
-  ? `<div><span>${s.name}, groot</span><b>${eur(s.price + 5)}</b></div>`
-  : `<div><span>${s.name}, klein</span><b>${eur(s.price)}</b></div><div><span>${s.name}, groot</span><b>${eur(s.price + 5)}</b></div>`).join('');
-$('priceNote').textContent = `Klein is ca. 15 cm hoog, groot ca. 22 cm. Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}, gratis vanaf ${eur(freeFrom)}. Alle prijzen incl. btw.`;
+// Alles wat een prijs toont; opnieuw getekend zodra de prijzen uit het beheer binnen zijn
+function drawPrices() {
+  const big = formats[1].extra;
+  $('size').innerHTML = sizes.map(s => chip('size', s, s.name, s.onlyLarge ? 'alleen groot · ' + eur(fromPrice(s)) : `klein ${eur(s.price)} · groot ${eur(s.price + big)}`)).join('');
+  $('format').innerHTML = formats.map(f => chip('format', f, f.name, f.note + (f.extra ? ' · + ' + eur(f.extra) : ''))).join('');
+  $('prices').innerHTML = sizes.map(s => s.onlyLarge
+    ? `<div><span>${s.name}, groot</span><b>${eur(s.price + big)}</b></div>`
+    : `<div><span>${s.name}, klein</span><b>${eur(s.price)}</b></div><div><span>${s.name}, groot</span><b>${eur(s.price + big)}</b></div>`).join('');
+  $('priceNote').textContent = `Klein is ca. 15 cm hoog, groot ca. 22 cm. Cadeauverpakking + ${eur(gift)} · verzending ${eur(ship)}${freeFrom ? `, gratis vanaf ${eur(freeFrom)}` : ''}. Alle prijzen incl. btw.`;
+  const from = Math.min(...sizes.map(fromPrice));
+  document.querySelectorAll('[data-from]').forEach(el => (el.textContent = eur(from)));
+  document.querySelectorAll('[data-gift]').forEach(el => (el.textContent = '+ ' + eur(gift)));
+}
+function applyPrices(p) {
+  if (!p) return;
+  const extra = (p.s22 - p.s15) / 100;
+  sizes[0].price = p.s15 / 100; sizes[1].price = (p.l22 / 100) - extra; formats[1].extra = extra;
+  gift = p.gift / 100; ship = p.ship / 100; freeFrom = p.freeFrom / 100;
+  drawPrices(); check('size', st.size); check('format', st.format); fixFormat(); render();
+}
+drawPrices();
 
 const faq = [
   ['Wat voor foto heb ik nodig?', 'Een scherpe foto waarop iedereen goed te zien is, het liefst van voren en niet te donker. Staan jullie op verschillende foto’s? Stuur ze allemaal mee, dan zetten we jullie samen op één portret.'],
@@ -166,7 +180,7 @@ $('faq').innerHTML = faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a
 function total() {
   const s = sizes.find(x => x.id === st.size), f = formats.find(x => x.id === st.format);
   const goods = s.price + f.extra + (st.gift ? gift : 0), disc = Math.round(Math.round(goods * 100) * st.pct / 100) / 100; // in centen, gelijk aan de server
-  const sub = goods - disc, sh = sub >= freeFrom ? 0 : ship;
+  const sub = goods - disc, sh = freeFrom && sub >= freeFrom ? 0 : ship;
   return { s, f, sub, disc, sh, tot: sub + sh };
 }
 

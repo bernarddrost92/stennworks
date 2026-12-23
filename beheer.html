@@ -70,6 +70,17 @@ details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;backgroun
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="paused"> Tijdelijk geen bestellingen aannemen</label>
         <button class="btn small">Opslaan</button><span id="setmsg" class="okmsg"></span>
       </form>
+      <h3 style="margin-top:18px">Prijzen</h3>
+      <p class="muted" style="font-size:14px;margin:4px 0 8px">In euro's, inclusief btw. Na opslaan staan de nieuwe prijzen direct op de site. Bestellingen die al geplaatst zijn, houden hun oude prijs.</p>
+      <form id="prf" class="row2" style="align-items:end">
+        <div><label for="pS15" class="l" style="margin:0">1–4 personen klein</label><input class="field" id="pS15" inputmode="decimal" style="width:110px"></div>
+        <div><label for="pS22" class="l" style="margin:0">1–4 personen groot</label><input class="field" id="pS22" inputmode="decimal" style="width:110px"></div>
+        <div><label for="pL22" class="l" style="margin:0">5–8 personen (groot)</label><input class="field" id="pL22" inputmode="decimal" style="width:110px"></div>
+        <div><label for="pGift" class="l" style="margin:0">Cadeauverpakking</label><input class="field" id="pGift" inputmode="decimal" style="width:110px"></div>
+        <div><label for="pShip" class="l" style="margin:0">Verzending</label><input class="field" id="pShip" inputmode="decimal" style="width:110px"></div>
+        <div><label for="pFree" class="l" style="margin:0">Gratis verzending vanaf <span class="muted">(0 = nooit)</span></label><input class="field" id="pFree" inputmode="decimal" style="width:110px"></div>
+        <button class="btn small">Opslaan</button><span id="prmsg" class="okmsg"></span>
+      </form>
       <h3 style="margin-top:18px">Welkomstkorting</h3>
       <form id="disf" class="row2">
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dAct"> Aan (met pop-up op de site)</label>
@@ -144,6 +155,8 @@ async function refresh() {
     <div class="stat"><b>${eur(omzet)}</b><span>omzet ${esc(c.weekLabel)}</span></div>`;
   $('per').value = data.settings.perWeek; $('paused').checked = !!data.settings.paused;
   const dsc = data.settings.discount || {}; $('dAct').checked = !!dsc.active; $('dCode').value = dsc.code || ''; $('dPct').value = dsc.percent || 10; $('dFirst').checked = !!dsc.firstOnly;
+  const pr = data.settings.prices || {}, euro = c => (c / 100).toFixed(2).replace('.', ',');
+  [['pS15', 's15'], ['pS22', 's22'], ['pL22', 'l22'], ['pGift', 'gift'], ['pShip', 'ship'], ['pFree', 'freeFrom']].forEach(([id, k]) => { if (document.activeElement !== $(id)) $(id).value = pr[k] != null ? euro(pr[k]) : ''; });
   $('igFeed').value = data.settings.instaFeed || '';
   $('igmsg').textContent = data.insta ? `${data.insta.posts} posts van @${data.insta.username} · bijgewerkt ${new Date(data.insta.updatedAt).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
   drawTabs(); drawList();
@@ -208,6 +221,12 @@ $('disf').onsubmit = async e => {
   e.preventDefault();
   try { await api({ do: 'settings', perWeek: data.settings.perWeek, paused: data.settings.paused, discount: { active: $('dAct').checked, code: $('dCode').value, percent: +$('dPct').value, firstOnly: $('dFirst').checked } }); $('dmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('dmsg').textContent = ''), 2000); }
   catch (x) { $('dmsg').textContent = x.message; }
+};
+$('prf').onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  try { await api({ do: 'prices', prices: { s15: v('pS15'), s22: v('pS22'), l22: v('pL22'), gift: v('pGift'), ship: v('pShip'), freeFrom: v('pFree') } }); $('prmsg').textContent = 'Opgeslagen, staat live'; refresh(); setTimeout(() => ($('prmsg').textContent = ''), 2500); }
+  catch (x) { $('prmsg').textContent = x.message; }
 };
 $('igf').onsubmit = async e => {
   e.preventDefault(); $('igmsg').textContent = 'Ophalen…';
