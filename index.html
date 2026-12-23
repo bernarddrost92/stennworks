@@ -112,8 +112,11 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
 .exb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
 .exb:hover{border-color:var(--ink)}
 .exdots{display:flex;gap:6px}
-.exdots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:#d8cdbd;cursor:pointer}
-.exdots button[aria-current=true]{background:var(--acc);width:22px;border-radius:4px}
+.exdots{gap:0!important}
+.exdots button{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.exdots button::before{content:"";width:8px;height:8px;border-radius:4px;background:#d8cdbd;transition:width .2s}
+.exdots button[aria-current=true]{width:34px}
+.exdots button[aria-current=true]::before{width:22px;background:var(--acc)}
 .excap{flex:1;font-size:14px;color:var(--muted);text-align:center}
 .ba img{transition:opacity .25s}
 @media(max-width:820px){
@@ -488,7 +491,7 @@ nav .btn{min-height:42px;padding:0 1.1em;font-size:14px}
           <div><b>Echt van jullie</b><p>Geen standaardfiguurtjes: elke tekening maken we opnieuw, op basis van jullie eigen foto.</p></div>
           <div><b>Eerst zien, dan printen</b><p>Je ziet de tekening altijd eerst als digitale proef. We printen pas als jij akkoord bent.</p></div>
           <div><b>Met aandacht gemaakt</b><p>Getekend, geprint en ingepakt in ons eigen atelier, laag voor laag.</p></div>
-          <div><b>Maximaal 10 per week</b><p>We maken elk portret met zorg. Daarom nemen we per week maximaal 10 bestellingen aan.</p></div>
+          <div><b>Maximaal <span data-pw>10</span> per week</b><p>We maken elk portret met zorg. Daarom nemen we per week maximaal <span data-pw>10</span> bestellingen aan.</p></div>
         </div>
       </details>
       <details id="faqBox">

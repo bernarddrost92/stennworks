@@ -46,6 +46,7 @@ const fromPrice = s => s.price + (s.onlyLarge ? formats[1].extra : 0);
 // ---------- capaciteit (live) ----------
 let cap = { perWeek: 10, used: 0, free: 10, full: false, paused: false };
 function drawCap() {
+  document.querySelectorAll('[data-pw]').forEach(el => (el.textContent = cap.perWeek));
   // Eerlijk en niet leeg: aantallen pas tonen als het echt bijna vol is (3 of minder plekken).
   const LOW = 3, dots = `<span class="dots" aria-hidden="true">${Array.from({ length: cap.perWeek }, (_, i) => `<i class="${i < cap.used ? 'on' : ''}"></i>`).join('')}</span>`;
   const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--ok);flex:none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
@@ -181,7 +182,7 @@ drawPrices();
 const faq = [
   ['Wat voor foto heb ik nodig?', 'Een scherpe foto waarop iedereen goed te zien is, het liefst van voren en niet te donker. Staan jullie op verschillende foto’s? Stuur ze allemaal mee, dan zetten we jullie samen op één portret.'],
   ['Hoe lang duurt het?', 'Binnen 1–2 werkdagen krijg je de digitale proef per e-mail. Na jouw akkoord versturen we het portret binnen 7 werkdagen.'],
-  ['Waarom maar 10 bestellingen per week?', 'We maken elk portret met zorg. Zo houden we de kwaliteit hoog en de levertijd kort. Is een week vol, dan kun je reserveren voor de week erna.'],
+  ['Waarom maar <span data-pw>10</span> bestellingen per week?', 'We maken elk portret met zorg. Zo houden we de kwaliteit hoog en de levertijd kort. Is een week vol, dan kun je reserveren voor de week erna.'],
   ['Kan ik iets laten aanpassen?', 'Ja. Op de proef geef je aan wat anders moet, bijvoorbeeld een kapsel of een detail aan de kleding. We printen pas als jij akkoord bent.'],
   ['Wat is het verschil tussen klein en groot?', 'Klein is ongeveer 15 cm hoog, groot ongeveer 22 cm. Allebei staan ze op een voetje met jullie tekst, in de vensterbank of op de kast. Bij veel figuren is groot mooier: dan blijven de details goed zichtbaar.'],
   ['Tellen huisdieren mee als persoon?', 'Ja, een huisdier telt mee als één figuur.'],
