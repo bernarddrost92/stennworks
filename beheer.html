@@ -78,6 +78,12 @@ details.mail pre{white-space:pre-wrap;font:13px/1.5 Manrope,sans-serif;backgroun
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dFirst"> Alleen eerste bestelling</label>
         <button class="btn small">Opslaan</button><span id="dmsg" class="okmsg"></span>
       </form>
+      <h3 style="margin-top:18px">Instagram op de site</h3>
+      <p class="muted" style="font-size:14px;margin:4px 0 8px">Plak hier de feed-link van Behold (begint met https://feeds.behold.so/). De 6 nieuwste posts verschijnen dan op de site en worden elke ochtend bijgewerkt. Leeg laten en opslaan haalt de strook weg.</p>
+      <form id="igf" class="row2">
+        <label for="igFeed">Feed-link</label><input class="field" id="igFeed" placeholder="https://feeds.behold.so/…" style="flex:1;min-width:240px">
+        <button class="btn small">Opslaan en ophalen</button><span id="igmsg" class="okmsg"></span>
+      </form>
     </div>
   </div>
 </main>
@@ -138,6 +144,8 @@ async function refresh() {
     <div class="stat"><b>${eur(omzet)}</b><span>omzet ${esc(c.weekLabel)}</span></div>`;
   $('per').value = data.settings.perWeek; $('paused').checked = !!data.settings.paused;
   const dsc = data.settings.discount || {}; $('dAct').checked = !!dsc.active; $('dCode').value = dsc.code || ''; $('dPct').value = dsc.percent || 10; $('dFirst').checked = !!dsc.firstOnly;
+  $('igFeed').value = data.settings.instaFeed || '';
+  $('igmsg').textContent = data.insta ? `${data.insta.posts} posts van @${data.insta.username} · bijgewerkt ${new Date(data.insta.updatedAt).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
   drawTabs(); drawList();
 }
 function drawTabs() {
@@ -200,6 +208,11 @@ $('disf').onsubmit = async e => {
   e.preventDefault();
   try { await api({ do: 'settings', perWeek: data.settings.perWeek, paused: data.settings.paused, discount: { active: $('dAct').checked, code: $('dCode').value, percent: +$('dPct').value, firstOnly: $('dFirst').checked } }); $('dmsg').textContent = 'Opgeslagen'; refresh(); setTimeout(() => ($('dmsg').textContent = ''), 2000); }
   catch (x) { $('dmsg').textContent = x.message; }
+};
+$('igf').onsubmit = async e => {
+  e.preventDefault(); $('igmsg').textContent = 'Ophalen…';
+  try { const r = await api({ do: 'insta', feed: $('igFeed').value.trim() }); $('igmsg').textContent = r.insta ? `Gelukt: ${r.insta.posts} posts staan op de site` : 'Instagram-strook uitgezet'; setTimeout(refresh, 1500); }
+  catch (x) { $('igmsg').textContent = x.message; }
 };
 $('setf').onsubmit = async e => {
   e.preventDefault();

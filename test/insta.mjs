@@ -1,0 +1,20 @@
+// Test Instagram-strook met een nagebootste Behold-feed (geen netwerk nodig)
+import { readFileSync } from 'node:fs';
+process.env.LOCAL_STORE ||= '/tmp/fiv-ig';
+const { refreshInsta, getInsta, publicInsta, validFeed } = await import('../api/_lib/insta.js');
+const img = readFileSync(new URL('../img/gezin-foto.webp', import.meta.url));
+const posts = Array.from({ length: 8 }, (_, i) => ({ id: String(1790000 + i), permalink: `https://www.instagram.com/p/AB${i}/`, mediaType: i === 7 ? 'VIDEO' : 'IMAGE', caption: `Post ${i} met een <script>lange</script> tekst`, sizes: { medium: { mediaUrl: `https://cdn.behold.pictures/x/${i}.webp` } } }));
+let calls = 0;
+globalThis.fetch = async url => { calls++; if (String(url).startsWith('https://feeds.behold.so/')) return new Response(JSON.stringify({ username: 'fotoinvorm', posts })); return new Response(img, { headers: { 'content-type': 'image/webp' } }); };
+let ok = 0, bad = 0; const t = (n, c) => { c ? ok++ : bad++; console.log(c ? '  ✓' : '  ✗', n); };
+t('alleen Behold-links toegestaan', validFeed('https://feeds.behold.so/abcDEF123456') && !validFeed('https://evil.example/x') && !validFeed('https://feeds.behold.so/../x'));
+let r = await refreshInsta('https://feeds.behold.so/abcDEF123456');
+t('6 posts opgeslagen', r.posts === 6);
+const pub = publicInsta(await getInsta());
+t('winkel krijgt 6 foto\'s met link', pub.posts.length === 6 && pub.posts.every(p => p.img.startsWith('insta/img/') && p.href.startsWith('https://www.instagram.com/')));
+const before = calls; r = await refreshInsta('https://feeds.behold.so/abcDEF123456');
+t('tweede keer geen foto\'s opnieuw downloaden', calls - before === 1);
+posts.splice(0, 2); r = await refreshInsta('https://feeds.behold.so/abcDEF123456');
+const { listFiles } = await import('../api/_lib/store.js');
+t('oude foto\'s opgeruimd', (await listFiles('insta/img/')).length === 6);
+console.log(`${ok} goed, ${bad} fout`);

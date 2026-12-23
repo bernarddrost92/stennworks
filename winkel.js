@@ -60,7 +60,7 @@ function drawCap() {
   if (cap.full && !cap.paused) $('buy').insertAdjacentHTML('beforebegin', `<p class="full-note" id="fullNote">Deze week zijn alle ${cap.perWeek} plekken bezet. Bestel je nu, dan maken we je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>`);
 }
 drawCap();
-fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); } }).catch(() => {});
+fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); drawInsta(c.insta); } }).catch(() => {});
 // Foto's die in het beheer zijn ingesteld
 function applySite(site) {
   if (!site) return;
@@ -72,6 +72,14 @@ function applySite(site) {
     buildDots(); showExample(0);
   }
   drawWoods(); render();
+}
+// Instagram-strook: foto's komen van onze eigen server (geen tracking van Meta)
+function drawInsta(ig) {
+  if (!ig?.posts?.length) return;
+  const user = String(ig.username || 'fotoinvorm').replace(/[^\w.]/g, '');
+  $('instaLink').href = `https://www.instagram.com/${user}/`; $('instaLink').textContent = `Volg @${user} →`;
+  $('igGrid').innerHTML = ig.posts.map(p => `<a href="${esc(p.href)}" rel="noopener" target="_blank"><img src="/api/bestand?p=${encodeURIComponent(p.img)}" alt="${esc(p.alt)}" loading="lazy" width="300" height="300"></a>`).join('');
+  $('insta').hidden = false;
 }
 function payBadges() {
   if (cap.payMode !== 'betaalverzoek') return;

@@ -3,6 +3,7 @@ import { markPaid, refund } from './_lib/flow.js';
 import { SHOP, mails, send } from './_lib/mail.js';
 import { delFiles, listFiles, putFile, readJSON, writeVersion } from './_lib/store.js';
 import crypto from 'node:crypto';
+import { getInsta, refreshInsta, validFeed } from './_lib/insta.js';
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const tries = new Map(); // eenvoudige rem op wachtwoord raden (per serverinstantie)
@@ -37,7 +38,7 @@ export const POST = handle(async req => {
         slotWeek: o.slotWeek || o.plannedWeek, demo: !!o.demo, photos: (o.photos || []).length, shipBy: o.shipBy || null,
         hasFeedback: o.status === 'aanpassen', paidAt: o.paidAt || null, lastProofAt: o.proofs?.at(-1)?.at || null, approvedAt: o.approvedAt || null,
       })),
-      capacity: cap, settings: await getSettings(), messages: await messages(), statuses: STATUS, catalog: CATALOG,
+      capacity: cap, settings: await getSettings(), insta: await instaStatus(), messages: await messages(), statuses: STATUS, catalog: CATALOG,
     });
   }
 
@@ -55,6 +56,14 @@ export const POST = handle(async req => {
     cfg.savedAt = new Date().toISOString();
     await writeVersion('siteconfig/', cfg);
     return json({ site: cfg });
+  }
+  if (b.do === 'insta') { // Behold-feed koppelen (of loskoppelen) en meteen ophalen
+    const s = await getSettings(), feed = clean(b.feed, 200);
+    if (feed && !validFeed(feed)) throw new HttpError('Plak de feed-link van Behold, die begint met https://feeds.behold.so/');
+    s.instaFeed = feed; await saveSettings(s);
+    if (!feed) return json({ insta: null });
+    try { await refreshInsta(feed); } catch (x) { throw new HttpError(x.message); }
+    return json({ insta: await instaStatus() });
   }
   if (b.do === 'settings') {
     const s = await getSettings();
@@ -192,4 +201,9 @@ async function exportCsv() {
   });
   const csv = '\ufeff' + [head.map(q).join(';'), ...lines].join('\r\n');
   return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="fotoinvorm-bestellingen-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store' } });
+}
+
+async function instaStatus() {
+  const d = await getInsta();
+  return d ? { posts: d.posts.length, updatedAt: d.updatedAt, username: d.username } : null;
 }

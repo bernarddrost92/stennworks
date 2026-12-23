@@ -1,8 +1,9 @@
 // Dagelijkse taak (Vercel Cron, elke ochtend): herinneringen sturen en oude gegevens opruimen,
 // zoals beloofd in de voorwaarden en het privacybeleid.
-import { handle, isAdmin, json, listOrders, log, safeEqual, saveOrder, siteUrl, HttpError } from './_lib/core.js';
+import { getSettings, handle, isAdmin, json, listOrders, log, safeEqual, saveOrder, siteUrl, HttpError } from './_lib/core.js';
 import { mails, send } from './_lib/mail.js';
 import { delFiles, listFiles } from './_lib/store.js';
+import { refreshInsta } from './_lib/insta.js';
 
 const DAY = 864e5;
 const ago = d => (Date.now() - new Date(d).getTime()) / DAY;
@@ -46,6 +47,11 @@ export async function run(base, { dry = false } = {}) {
   const old = (await listFiles('messages/')).filter(f => ago(f.uploadedAt) >= 365);
   done.berichtenVerwijderd = old.length;
   if (!dry && old.length) await delFiles(old.map(f => f.pathname));
+  // 6. Instagram-strook verversen (als er een feed is gekoppeld)
+  if (!dry) {
+    const feed = (await getSettings()).instaFeed;
+    if (feed) try { done.instagram = (await refreshInsta(feed)).posts; } catch (x) { done.instagram = 'fout: ' + x.message; }
+  }
   return done;
 }
 

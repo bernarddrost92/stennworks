@@ -10,6 +10,11 @@ export const GET = handle(async req => {
     if (!f) throw new HttpError('Niet gevonden', 404);
     return new Response(f.stream, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
   }
+  if (/^insta\/img\/\d{1,30}\.(webp|jpg|png)$/.test(p)) { // Instagram-foto's (door onze server opgehaald)
+    const f = await getFile(p);
+    if (!f) throw new HttpError('Niet gevonden', 404);
+    return new Response(f.stream, { headers: { 'content-type': f.contentType, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
+  }
   const o = isAdmin(req) ? await loadOrder(id) : await loadForCustomer(id, u.searchParams.get('t'));
   if (!o) throw new HttpError('Niet gevonden', 404);
   const known = [...(o.photos || []), ...(o.proofs || [])].some(f => f.path === p);
