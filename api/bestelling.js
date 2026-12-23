@@ -18,7 +18,7 @@ export const POST = handle(async req => {
     gift: !!c.gift, giftMsg: clean(c.giftMsg, 300),
     note: clean(c.note, 1000),
   };
-  if (CATALOG.sizes[config.size][2] === 'alleenGroot' && config.format === 'v15') throw new HttpError('7–8 personen maken we alleen in het grote formaat');
+  if (CATALOG.sizes[config.size][2] === 'alleenGroot' && config.format === 'v15') throw new HttpError('Vanaf 5 personen maken we het portret alleen in het grote formaat');
   const customer = {
     name: clean(k.name, 80), email: clean(k.email, 120).toLowerCase(), phone: clean(k.phone, 30),
     street: clean(k.street, 100), house: clean(k.house, 15), postcode: clean(k.postcode, 10).toUpperCase(), city: clean(k.city, 60), country: 'NL',

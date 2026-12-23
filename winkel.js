@@ -22,11 +22,10 @@ const moments = [
   { id: 'opaoma', name: 'Voor opa en oma', text: 'Liefste opa en oma', sub: 'met alle kleinkinderen', icon: '<circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 21v-2a6 6 0 0 1 12 0M10 21v-2a6 6 0 0 1 12 0"/>' },
   { id: 'herinnering', name: 'In herinnering', text: 'Altijd bij ons', sub: 'mens of dier', icon: '<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10z"/>' },
 ];
-// Prijs = klein (voetje 15 cm). Groot (22 cm) is € 5 meer. 7–8 personen alleen groot.
+// Prijs = klein (voetje 15 cm). Groot (22 cm) is € 5 meer. 5–8 personen alleen groot.
 const sizes = [
-  { id: 's', name: '1–4 personen', price: 39.95 },
-  { id: 'l', name: '5–6 personen', price: 49.95 },
-  { id: 'xl', name: '7–8 personen', price: 59.95, onlyLarge: true },
+  { id: 's', name: '1–4 personen', price: 29.95 },
+  { id: 'l', name: '5–8 personen', price: 39.95, onlyLarge: true },
 ];
 const formats = [
   { id: 'v15', name: 'Klein, op een voetje', note: 'ca. 15 cm hoog', extra: 0 },

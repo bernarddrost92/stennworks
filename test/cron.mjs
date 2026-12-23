@@ -4,7 +4,7 @@ const { saveOrder, loadOrder } = await import('../api/_lib/core.js');
 const { putFile, listFiles, writeVersion } = await import('../api/_lib/store.js');
 const { run } = await import('../api/dagelijks.js');
 const days = n => new Date(Date.now() - n * 864e5).toISOString();
-const base = { customer: { name: 'A B', email: 'a@b.nl' }, config: { kind: 'gezin', size: 's', color: 'eiken', format: 'v15' }, price: { total: 4490, size: 3995, format: 0, gift: 0, ship: 495 }, token: 'x', history: [], mails: [] };
+const base = { customer: { name: 'A B', email: 'a@b.nl' }, config: { kind: 'gezin', size: 's', color: 'eiken', format: 'v15' }, price: { total: 3490, size: 2995, format: 0, gift: 0, ship: 495 }, token: 'x', history: [], mails: [] };
 await saveOrder({ ...base, id: 'FIV-PROEF4', status: 'proef', createdAt: days(6), paidAt: days(6), proofs: [{ path: 'proofs/FIV-PROEF4/1.jpg', at: days(4) }], photos: [] });
 await saveOrder({ ...base, id: 'FIV-PROEF11', status: 'proef', createdAt: days(14), paidAt: days(14), proofs: [{ path: 'p', at: days(11) }], photos: [], reminders: { proof: [{ at: days(8), proof: 1 }] } });
 await saveOrder({ ...base, id: 'FIV-NOFOTO', status: 'betaald', createdAt: days(3), paidAt: days(3), photos: [], proofs: [] });

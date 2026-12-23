@@ -12,8 +12,8 @@ const img = Buffer.from(await (await fetch(BASE + '/img/pairB-foto.webp')).array
 const cfg = { kind: 'gezin', size: 's', color: 'walnoot', format: 'v22', text: 'Familie Test', gift: true, note: 'Opa links' };
 const cust = { name: 'Test Klant', email: 'test@example.com', street: 'Teststraat', house: '1', postcode: '8181ab', city: 'Heerde' };
 
-let r = await api('bestelling', { config: { ...cfg, size: 'xl', format: 'v15' }, customer: cust, agree: true });
-t('7–8 personen klein geweigerd', r.s === 400, JSON.stringify(r.j));
+let r = await api('bestelling', { config: { ...cfg, size: 'l', format: 'v15' }, customer: cust, agree: true });
+t('5–8 personen klein geweigerd', r.s === 400, JSON.stringify(r.j));
 r = await api('bestelling', { config: cfg, customer: { ...cust, postcode: 'xx' }, agree: true });
 t('foute postcode geweigerd', r.s === 400 && /postcode/.test(r.j.error));
 r = await api('bestelling', { config: cfg, customer: cust });
@@ -24,7 +24,7 @@ const { id, token } = r.j;
 r = await api(`bestelling?id=${id}&t=fout`);
 t('verkeerde link geeft 404', r.s === 404);
 r = await api(`bestelling?id=${id}&t=${token}`);
-t('prijs groot 1–4 + cadeau = 44,95+3,95+4,95', r.j.price?.total === 4495 + 395 + 495, JSON.stringify(r.j.price));
+t('prijs groot 1–4 + cadeau = 34,95+3,95+4,95', r.j.price?.total === 3495 + 395 + 495, JSON.stringify(r.j.price));
 r = await api('foto', { id, t: token, name: 'gezin.webp', type: 'image/webp', data: img });
 t('foto geüpload', r.s === 200 && r.j.photos === 1, JSON.stringify(r.j));
 r = await api('foto', { id, t: token, name: 'x.gif', type: 'image/gif', data: img });
@@ -99,7 +99,7 @@ t('dagelijkse taak (proefdraai) werkt', (await d.json()).ok === true);
 // kortingscode
 r = await api('bestelling', { config: { ...cfg, gift: false }, customer: cust, agree: true, code: 'welkom10' });
 let v = await api(`bestelling?id=${r.j.id}&t=${r.j.token}`);
-t('kortingscode 10% (44,95 → 40,46 + 4,95)', v.j.price?.discount === 450 && v.j.price.total === 4495 - 450 + 495, JSON.stringify(v.j.price));
+t('kortingscode 10% (34,95 → 31,45 + 4,95)', v.j.price?.discount === 350 && v.j.price.total === 3495 - 350 + 495, JSON.stringify(v.j.price));
 r = await api('bestelling', { config: cfg, customer: cust, agree: true, code: 'NEP' });
 t('foute code geweigerd', r.s === 400 && /kortingscode/.test(r.j.error));
 r = await api('bestelling', { config: { ...cfg, format: 'm40' }, customer: cust, agree: true });
