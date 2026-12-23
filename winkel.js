@@ -60,7 +60,7 @@ function drawCap() {
   if (cap.full && !cap.paused) $('buy').insertAdjacentHTML('beforebegin', `<p class="full-note" id="fullNote">Deze week zijn alle ${cap.perWeek} plekken bezet. Bestel je nu, dan maken we je portret in ${esc(cap.firstFreeLabel || 'de volgende week')}.</p>`);
 }
 drawCap();
-fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); drawInsta(c.insta); applyPrices(c.prices); } }).catch(() => {});
+fetch('/api/capaciteit').then(r => r.ok ? r.json() : null).then(c => { if (c) { cap = c; drawCap(); payBadges(); welcome(); applySite(c.site); drawInsta(c.insta); applyPrices(c.prices); drawReviews(c.reviews); } }).catch(() => {});
 // Foto's die in het beheer zijn ingesteld
 function applySite(site) {
   if (!site) return;
@@ -80,6 +80,15 @@ function drawInsta(ig) {
   $('instaLink').href = `https://www.instagram.com/${user}/`; $('instaLink').textContent = `Volg @${user} →`;
   $('igGrid').innerHTML = ig.posts.map(p => `<a href="${esc(p.href)}" rel="noopener" target="_blank"><img src="/api/bestand?p=${encodeURIComponent(p.img)}" alt="${esc(p.alt)}" loading="lazy" width="300" height="300"></a>`).join('');
   $('insta').hidden = false;
+}
+// Reviews van echte klanten (goedgekeurd in het beheer)
+function drawReviews(list) {
+  if (!list?.length) return;
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const avg = list.reduce((s, r) => s + r.stars, 0) / list.length;
+  $('rvSum').innerHTML = `<span class="st" aria-hidden="true">${stars(Math.round(avg))}</span><span><b>${avg.toFixed(1).replace('.', ',')}</b> uit 5 · ${list.length} ${list.length === 1 ? 'review' : 'reviews'} van klanten</span>`;
+  $('rvList').innerHTML = list.slice(0, 6).map(r => `<figure><div class="st" aria-label="${r.stars} van 5 sterren">${stars(r.stars)}</div><blockquote>“${esc(r.text)}”</blockquote><figcaption><b>${esc(r.name)}</b> · geverifieerde klant · ${new Date(r.at).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</figcaption></figure>`).join('');
+  $('reviews').hidden = false;
 }
 function payBadges() {
   if (cap.payMode !== 'betaalverzoek') return;
@@ -417,4 +426,9 @@ $('form').addEventListener('submit', e => {
 });
 
 render();
+// Vanaf een momentpagina: moment en tekst voor het voetje alvast invullen
+{
+  const q = new URLSearchParams(location.search), m = moments.find(x => x.id === q.get('moment'));
+  if (m) { st.moment = m.id; $('txt').value = (q.get('tekst') || m.text).slice(0, 24); render(); }
+}
 }

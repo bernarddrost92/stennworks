@@ -10,6 +10,7 @@ const ago = d => (Date.now() - new Date(d).getTime()) / DAY;
 
 export async function run(base, { dry = false } = {}) {
   const done = { proefHerinnering: [], fotoHerinnering: [], fotosVerwijderd: [], onbetaaldVerwijderd: [], berichtenVerwijderd: 0 };
+  const googleReview = (await getSettings()).googleReview || '';
   for (const o of await listOrders()) {
     let changed = false;
     // 1. Proef niet beantwoord: herinnering na 3 en na 10 dagen
@@ -32,6 +33,11 @@ export async function run(base, { dry = false } = {}) {
     if (endAt && ago(endAt) >= 30 && (o.photos || []).length) {
       done.fotosVerwijderd.push(o.id);
       if (!dry) { await delFiles(o.photos.map(p => p.path)); log(o, `${o.photos.length} foto('s) automatisch verwijderd (30 dagen na afronding)`); o.photos = []; o.photosDeleted = true; changed = true; }
+    }
+    // 3b. Een week na verzending vragen om een review (één keer)
+    if (o.status === 'verzonden' && o.shippedAt && ago(o.shippedAt) >= 7 && !o.review && !o.reminders?.review && !o.demo) {
+      (done.reviewGevraagd ||= []).push(o.id);
+      if (!dry) { await send(o, mails.askReview(o, base, googleReview)); (o.reminders ||= {}).review = new Date().toISOString(); log(o, 'Gevraagd om een review'); changed = true; }
     }
     if (changed) await saveOrder(o);
     // 4. Nooit betaalde bestellingen na 3 maanden helemaal verwijderen

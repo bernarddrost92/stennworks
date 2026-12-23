@@ -52,5 +52,6 @@ export const GET = handle(async req => {
   const u = new URL(req.url);
   const o = await loadForCustomer(u.searchParams.get('id'), u.searchParams.get('t'));
   if (o.status === 'nieuw') await syncPayment(o, siteUrl(req)).catch(e => console.error(e));
-  return json({ ...publicView(o), payMode: o.payMode || payMode(), payLink: o.payment?.link || null });
+  const gr = o.status === 'verzonden' ? (await getSettings()).googleReview || null : null;
+  return json({ ...publicView(o), payMode: o.payMode || payMode(), payLink: o.payment?.link || null, googleReview: gr });
 });

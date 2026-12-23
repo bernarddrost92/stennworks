@@ -98,7 +98,7 @@ export const mails = {
     html: layout('Je portret is onderweg', [
       'Je lijnportret is zorgvuldig ingepakt en verzonden. Veel plezier ermee!',
       o.tracking ? (/^https?:\/\//.test(o.tracking) ? `Volg je pakket: <a href="${esc(o.tracking)}">${esc(o.tracking)}</a>` : `Track &amp; trace-code: <b>${esc(o.tracking)}</b>`) : '',
-      'Blij met het resultaat? We vinden het heel leuk als je een foto van het portret in jullie huis stuurt.',
+      'Blij met het resultaat? Op je bestelpagina kun je een review schrijven. Daar zijn we heel blij mee, en het helpt andere mensen kiezen.',
     ].filter(Boolean), { label: 'Bekijk je bestelling', url: link(base, o) }),
   }),
   orderReceived: (o, base) => ({
@@ -110,6 +110,22 @@ export const mails = {
       o.photos?.length ? 'We hebben je foto ontvangen.' : '<b>We hebben nog geen foto van je.</b> Stuur hem via de knop hieronder.',
       `<span style="font-size:13px;color:#57504a">Zolang je nog geen proef hebt gekregen, kun je kosteloos annuleren via je bestelpagina. Daarna is je portret maatwerk en geldt er geen bedenktijd (art. 6:230p onder f BW); je wettelijke garantie blijft gelden. Lees de <a href="${base}/voorwaarden" style="color:#57504a">algemene voorwaarden</a>.</span>`,
     ], { label: 'Bekijk je bestelling', url: link(base, o) }),
+  }),
+  askReview: (o, base, google) => ({
+    to: o.customer.email, subject: `Hoe bevalt je portret? (${o.id})`,
+    html: layout(`Hoe bevalt je portret, ${esc(o.customer.name.split(' ')[0])}?`, [
+      'Je portret is nu ongeveer een week bij je. We zijn heel benieuwd wat je ervan vindt!',
+      'Wil je in een paar zinnen een review schrijven? Het kost je een minuutje en het helpt andere mensen enorm bij hun keuze.',
+      google ? `Een review op Google is ook heel welkom: <a href="${esc(google)}">schrijf een Google-review</a>.` : '',
+    ].filter(Boolean), { label: 'Schrijf een review', url: link(base, o) + '#review' }),
+  }),
+  reviewShop: (o, base) => ({
+    to: SHOP(), subject: `Nieuwe review (${o.review.stars} sterren) – ${o.id}`,
+    html: layout('Er is een nieuwe review', [
+      `${'★'.repeat(o.review.stars)}${'☆'.repeat(5 - o.review.stars)} · ${esc(o.review.name)}`,
+      `“${esc(o.review.text)}”`,
+      o.review.publish ? 'De klant vindt het goed dat de review op de site komt. Keur hem goed in het beheer, dan staat hij erop.' : 'De klant wil <b>niet</b> dat de review op de site komt.',
+    ], { label: 'Open het beheer', url: `${base}/beheer` }),
   }),
   newOrderShop: (o, base) => ({
     to: SHOP(), replyTo: o.customer.email, subject: `Nieuwe bestelling ${o.id} – stuur betaalverzoek ${eur(o.price.total)}`,

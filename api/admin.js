@@ -4,6 +4,7 @@ import { SHOP, mails, send } from './_lib/mail.js';
 import { delFiles, listFiles, putFile, readJSON, writeVersion } from './_lib/store.js';
 import crypto from 'node:crypto';
 import { getInsta, refreshInsta, validFeed } from './_lib/insta.js';
+import { rebuildReviews } from './_lib/reviews.js';
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const tries = new Map(); // eenvoudige rem op wachtwoord raden (per serverinstantie)
@@ -37,6 +38,7 @@ export const POST = handle(async req => {
         kind: o.config.kind, size: o.config.size, color: o.config.color, format: o.config.format,
         slotWeek: o.slotWeek || o.plannedWeek, demo: !!o.demo, photos: (o.photos || []).length, shipBy: o.shipBy || null,
         hasFeedback: o.status === 'aanpassen', paidAt: o.paidAt || null, lastProofAt: o.proofs?.at(-1)?.at || null, approvedAt: o.approvedAt || null,
+        review: o.review ? { stars: o.review.stars, text: o.review.text, name: o.review.name, publish: o.review.publish, status: o.review.status, at: o.review.at } : null,
       })),
       capacity: cap, settings: await getSettings(), insta: await instaStatus(), messages: await messages(), statuses: STATUS, catalog: CATALOG,
     });
@@ -64,6 +66,19 @@ export const POST = handle(async req => {
     if (!feed) return json({ insta: null });
     try { await refreshInsta(feed); } catch (x) { throw new HttpError(x.message); }
     return json({ insta: await instaStatus() });
+  }
+  if (b.do === 'review') { // review goedkeuren of verbergen
+    const o = await loadOrder(b.id);
+    if (!o?.review) throw new HttpError('Review niet gevonden', 404);
+    if (!['goedgekeurd', 'verborgen'].includes(b.status)) throw new HttpError('Onbekende keuze');
+    o.review.status = b.status; log(o, `Review ${b.status}`, 'beheer'); await saveOrder(o);
+    return json({ shown: await rebuildReviews(await listOrders()) });
+  }
+  if (b.do === 'googleReview') {
+    const s = await getSettings(), url = clean(b.url, 300);
+    if (url && !/^https:\/\/(g\.page|maps\.app\.goo\.gl|(www\.)?google\.[a-z.]+|search\.google\.com)\//.test(url)) throw new HttpError('Plak de review-link van je Google Bedrijfsprofiel (begint met https://g.page/ of https://www.google.com/)');
+    s.googleReview = url; await saveSettings(s);
+    return json({ settings: s });
   }
   if (b.do === 'prices') {
     const s = await getSettings();

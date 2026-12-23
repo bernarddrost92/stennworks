@@ -11,6 +11,12 @@
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/pagina.css">
 <style>
+.stars{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:34px;line-height:1;color:#d8cdbd;cursor:pointer}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#c9962f}
+.stars input:focus-visible+label{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+
 .steps{display:flex;gap:4px;margin:22px 0 4px;list-style:none;padding:0}
 .steps li{flex:1;font-size:12.5px;color:var(--muted);text-align:center}
 .steps li::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
@@ -101,7 +107,7 @@ function draw() {
       main = `<div class="card"><h3>Je portret is geprint</h3><p class="muted">We pakken het zorgvuldig in en versturen het binnenkort.</p></div>`;
       break;
     case 'verzonden':
-      main = `<div class="card"><h3>Je portret is onderweg</h3><p class="muted">Verzonden op ${day(o.shippedAt)}. Veel plezier ermee!</p>${o.tracking ? `<p>${/^https?:/.test(o.tracking) ? `<a href="${esc(o.tracking)}" rel="noopener">Volg je pakket</a>` : `Track &amp; trace: <b>${esc(o.tracking)}</b>`}</p>` : ''}</div>`;
+      main = `<div class="card"><h3>Je portret is onderweg</h3><p class="muted">Verzonden op ${day(o.shippedAt)}. Veel plezier ermee!</p>${o.tracking ? `<p>${/^https?:/.test(o.tracking) ? `<a href="${esc(o.tracking)}" rel="noopener">Volg je pakket</a>` : `Track &amp; trace: <b>${esc(o.tracking)}</b>`}</p>` : ''}</div>` + reviewCard();
       break;
     default:
       main = `<div class="card"><h3>Deze bestelling is geannuleerd</h3><p class="muted">${o.cancelledAt ? `Geannuleerd op ${day(o.cancelledAt)}. ` : ''}${o.refund ? (o.refund.status === 'ok' ? `We hebben ${eur(o.refund.amount)} teruggestort; het staat binnen een paar werkdagen op je rekening.` : `Je krijgt ${eur(o.refund.amount)} binnen 14 dagen terug.`) : ''} Je hebt hierover ook een bevestiging per e-mail gekregen.</p></div>`;
@@ -124,9 +130,36 @@ function draw() {
       <p class="err" id="cerr" hidden></p></div>` : ''}
     <p class="muted" style="font-size:14px;margin-top:22px">Bewaar deze pagina: via deze link volg je je bestelling. Vragen? Beantwoord de bevestigingsmail.</p>`;
   bind();
+  if (location.hash === '#review' && !draw.scrolled) { draw.scrolled = true; document.getElementById('review')?.scrollIntoView(); }
+}
+
+function reviewCard() {
+  const g = o.googleReview ? `<p style="margin:12px 0 0">Wil je hem ook op Google zetten? Dat helpt ons enorm: <a href="${esc(o.googleReview)}" rel="noopener" target="_blank">schrijf een Google-review</a>.</p>` : '';
+  if (o.review) return `<div class="card" id="review"><h3>Dank je wel voor je review!</h3><p class="muted">${'★'.repeat(o.review.stars)}${'☆'.repeat(5 - o.review.stars)} · We lezen elke review met plezier.</p>${g}</div>`;
+  const first = esc((o.name || '').split(' ')[0] || '');
+  return `<div class="card" id="review"><h3>Hoe bevalt je portret?</h3>
+    <p class="muted">Schrijf in een paar zinnen wat je ervan vindt. Je helpt er andere mensen mee kiezen.</p>
+    <form id="rvf" novalidate>
+      <p style="font-weight:600;font-size:14px;margin:12px 0 4px" id="stLbl">Je beoordeling</p><fieldset class="stars" aria-labelledby="stLbl" style="border:0;padding:0;margin:0">
+        ${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="stars" id="st${n}" value="${n}"${n === 5 ? ' checked' : ''}><label for="st${n}" title="${n} ${n === 1 ? 'ster' : 'sterren'}" aria-label="${n} ${n === 1 ? 'ster' : 'sterren'}">★</label>`).join('')}
+      </fieldset>
+      <label class="l" for="rvText">Je review</label><textarea class="field" id="rvText" rows="4" maxlength="800" placeholder="Bijvoorbeeld: Wat een mooi cadeau voor oma, ze was er stil van!"></textarea>
+      <label class="l" for="rvName">Naam bij je review</label><input class="field" id="rvName" maxlength="40" value="${first}">
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px"><input type="checkbox" id="rvPub" checked style="width:20px;height:20px;margin-top:2px"> Mijn review mag met deze naam op de website van Foto in Vorm</label>
+      <p class="err" id="rverr" hidden></p>
+      <button class="btn" style="margin-top:14px">Review versturen</button>
+    </form>${g}</div>`;
 }
 
 function bind() {
+  document.getElementById('rvf')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const er = document.getElementById('rverr'); er.hidden = true;
+    try {
+      const r = await post('/api/proef', { id, t, action: 'review', stars: +document.querySelector('[name=stars]:checked').value, text: document.getElementById('rvText').value, name: document.getElementById('rvName').value, publish: document.getElementById('rvPub').checked });
+      o = { ...o, ...r }; draw(); document.getElementById('review')?.scrollIntoView();
+    } catch (x) { er.textContent = x.message; er.hidden = false; }
+  });
   const err = document.getElementById('perr');
   const fail = e => { if (err) { err.textContent = e.message; err.hidden = false; } };
   document.getElementById('pay')?.addEventListener('click', async e => {

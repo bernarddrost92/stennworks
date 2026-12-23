@@ -1,10 +1,20 @@
 import { HttpError, addWorkdays, body, clean, handle, json, loadForCustomer, log, publicView, saveOrder, siteUrl } from './_lib/core.js';
 import { mails, send } from './_lib/mail.js';
+import { cleanReview } from './_lib/reviews.js';
 
 // Klant reageert op de digitale proef: akkoord of aanpassen
 export const POST = handle(async req => {
   const b = await body(req, 20_000);
   const o = await loadForCustomer(b.id, b.t);
+  if (b.action === 'review') { // review na ontvangst; eerst door het beheer goedgekeurd voor hij op de site komt
+    if (o.status !== 'verzonden') throw new HttpError('Een review kun je schrijven zodra je portret is verzonden.');
+    if (o.review) throw new HttpError('Je hebt al een review geschreven. Dank je wel!');
+    o.review = { ...cleanReview(b), at: new Date().toISOString(), status: 'nieuw' };
+    log(o, `Review geschreven (${o.review.stars} sterren)`, 'klant');
+    await send(o, mails.reviewShop(o, siteUrl(req)));
+    await saveOrder(o);
+    return json(publicView(o));
+  }
   if (o.status !== 'proef') throw new HttpError('Er staat op dit moment geen proef voor je klaar.');
   const base = siteUrl(req);
   if (b.action === 'akkoord') {

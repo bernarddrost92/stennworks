@@ -3,4 +3,9 @@
   <url><loc>https://fotoinvorm.nl/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://fotoinvorm.nl/voorwaarden</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://fotoinvorm.nl/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://fotoinvorm.nl/cadeau-opa-en-oma</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fotoinvorm.nl/geboortecadeau</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fotoinvorm.nl/huwelijkscadeau</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fotoinvorm.nl/in-herinnering</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://fotoinvorm.nl/moederdag-vaderdag</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

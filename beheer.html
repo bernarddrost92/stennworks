@@ -119,6 +119,7 @@ const TABS = {
   done: ['Afgerond', o => ['verzonden', 'geannuleerd'].includes(o.status)],
   all: ['Alles', () => true],
   msgs: ['Berichten', null],
+  reviews: ['Reviews', null],
   site: ['Foto\'s op de site', null],
 };
 const NEXT = { betaald: 'Proef maken', aanpassen: 'Proef aanpassen', goedgekeurd: 'Printen', geprint: 'Versturen', proef: 'Wacht op akkoord', nieuw: 'Wacht op betaling' };
@@ -163,7 +164,7 @@ async function refresh() {
 }
 function drawTabs() {
   $('tabs').innerHTML = Object.entries(TABS).map(([k, [name, f]]) => {
-    const n = k === 'site' ? '' : k === 'plan' ? alerts().length : f ? data.orders.filter(f).length : data.messages.length;
+    const n = k === 'site' ? '' : k === 'reviews' ? (data.orders.filter(o => o.review?.status === 'nieuw').length || '') : k === 'plan' ? alerts().length : f ? data.orders.filter(f).length : data.messages.length;
     return `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${name} <span style="opacity:.6">${n}</span></button>`;
   }).join('');
   $('tabs').querySelectorAll('button').forEach(b => (b.onclick = () => { tab = b.dataset.k; drawTabs(); drawList(); }));
@@ -197,6 +198,19 @@ function drawPlan() {
 function drawList() {
   if (tab === 'site') return drawSite();
   if (tab === 'plan') return drawPlan();
+  if (tab === 'reviews') {
+    const rv = data.orders.filter(o => o.review).sort((a, b) => (a.review.at < b.review.at ? 1 : -1));
+    const lbl = { nieuw: 'Nieuw', goedgekeurd: 'Op de site', verborgen: 'Verborgen' };
+    $('list').innerHTML = (rv.length ? rv.map(o => `<div class="msg"><b style="color:#c9962f">${'★'.repeat(o.review.stars)}${'☆'.repeat(5 - o.review.stars)}</b> · <b>${esc(o.review.name)}</b> <span class="muted" style="font-size:13px">· ${dt(o.review.at)} · ${esc(o.id)} · <span class="pill">${lbl[o.review.status]}</span>${o.review.publish ? '' : ' · klant wil niet op de site'}</span>
+      <p style="margin:8px 0 10px;white-space:pre-wrap">${esc(o.review.text)}</p>
+      ${o.review.publish && o.review.status !== 'goedgekeurd' ? `<button class="btn small" data-rv="${o.id}" data-st="goedgekeurd">Op de site zetten</button> ` : ''}${o.review.status !== 'verborgen' ? `<button class="btn small ghost" data-rv="${o.id}" data-st="verborgen">${o.review.status === 'goedgekeurd' ? 'Van de site halen' : 'Verbergen'}</button>` : ''}</div>`).join('')
+      : '<div class="card empty">Nog geen reviews. Klanten krijgen een week na verzending automatisch een mail met de vraag om een review.</div>')
+      + `<div class="card"><h3>Google-reviews</h3><p class="muted" style="font-size:14px;margin:4px 0 8px">Plak hier de review-link van jullie Google Bedrijfsprofiel. Klanten zien hem dan na verzending en in de review-mail.</p>
+      <form id="grf" class="row2"><input class="field" id="grUrl" placeholder="https://g.page/r/…/review" style="flex:1;min-width:240px" value="${esc(data.settings.googleReview || '')}"><button class="btn small">Opslaan</button><span id="grmsg" class="okmsg"></span></form></div>`;
+    $('list').querySelectorAll('[data-rv]').forEach(b => (b.onclick = async () => { b.disabled = true; try { await api({ do: 'review', id: b.dataset.rv, status: b.dataset.st }); await refresh(); } catch (x) { alert(x.message); b.disabled = false; } }));
+    $('grf').onsubmit = async e => { e.preventDefault(); try { await api({ do: 'googleReview', url: $('grUrl').value.trim() }); $('grmsg').textContent = 'Opgeslagen'; data.settings.googleReview = $('grUrl').value.trim(); } catch (x) { $('grmsg').textContent = x.message; } };
+    return;
+  }
   if (tab === 'msgs') {
     $('list').innerHTML = data.messages.length ? data.messages.map(m => `<div class="msg"><b>${esc(m.name)}</b> · <a href="mailto:${esc(m.email)}">${esc(m.email)}</a> <span class="muted" style="font-size:13px">· ${dt(m.at)}${m.mailed ? '' : ' · niet gemaild'}</span><p style="margin:8px 0 0;white-space:pre-wrap">${esc(m.message)}</p></div>`).join('') : '<div class="card empty">Nog geen berichten.</div>';
     return;

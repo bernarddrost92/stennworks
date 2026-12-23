@@ -156,6 +156,7 @@ export function publicView(o) {
     paymentStatus: o.payment?.status || null,
     cancelledAt: o.cancelledAt || null, refund: o.refund ? { status: o.refund.status, amount: o.refund.amount } : null,
     canCancel: ['nieuw', 'betaald'].includes(o.status) && !(o.proofs || []).length,
+    review: o.review ? { stars: o.review.stars, status: o.review.status } : null,
   };
 }
 
